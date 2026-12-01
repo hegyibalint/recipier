@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { loadEnv, preview } from 'vite';
 
@@ -11,6 +12,23 @@ const server = deployedOrigin ? null : await preview({
 });
 try {
   const origin = deployedOrigin || server.resolvedUrls.local[0];
+  // Cloudflare can briefly serve the previous Worker version after publishing.
+  const attempts = deployedOrigin ? 7 : 1;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      await smoke(origin);
+      break;
+    } catch (error) {
+      if (attempt === attempts) throw error;
+      console.warn(`Live smoke check ${attempt}/${attempts} failed: ${error.message}. Retrying in 5s.`);
+      await delay(5_000);
+    }
+  }
+} finally {
+  await server?.close();
+}
+
+async function smoke(origin) {
   const request = (path, redirect = 'error') => fetch(new URL(path, origin), {
     redirect, signal: AbortSignal.timeout(20_000),
   });
@@ -69,6 +87,4 @@ try {
     assert.equal(mcp.status, 503);
   }
   console.log('Static documents, API routing, and MCP checks passed.');
-} finally {
-  await server?.close();
 }
