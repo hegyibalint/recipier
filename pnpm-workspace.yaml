@@ -1,3 +1,16 @@
+packages:
+  - src/*
+
+catalog:
+  '@supabase/supabase-js': 2.118.0
+  vite: ^8.0.0
+  wrangler: 4.156.0
+  zod: 4.6.7
+
+tasks:
+  check:
+    dependsOn: [^check]
+
 allowBuilds:
   esbuild: true
   fsevents: false # The macOS package ships a prebuilt binary.

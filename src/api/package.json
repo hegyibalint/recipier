@@ -1,0 +1,20 @@
+{
+  "name": "@recipier/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "deploy": "wrangler deploy --config ../../.cache/build/server/wrangler.json"
+  },
+  "dependencies": {
+    "@recipier/common": "workspace:*",
+    "@supabase/supabase-js": "catalog:",
+    "jose": "6.2.14",
+    "mcp-lite": "0.10.0",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0",
+    "wrangler": "catalog:"
+  }
+}

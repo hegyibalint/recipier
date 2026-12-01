@@ -35,16 +35,13 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: '24'
-          package-manager-cache: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           cache: true
+      - run: pnpm install --frozen-lockfile
       - name: Validate public configuration
         run: |
-          node --input-type=module <<'JS'
+          pnpm exec node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
           const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, DEMO_USER_ID, MCP_CLIENT_ID, FRONTEND_URL } = process.env;
           for (const [name, value] of Object.entries({ SUPABASE_URL, FRONTEND_URL })) {
@@ -57,11 +54,10 @@ jobs:
           assert.ok(uuid.test(MCP_CLIENT_ID), 'MCP_CLIENT_ID must be a UUID.');
           assert.ok(MCP_CLIENT_ID !== '00000000-0000-4000-8000-000000000002', 'Use the registered OAuth client, not the test fixture.');
           JS
-      - run: pnpm install --frozen-lockfile
       - name: Build the Worker with production settings
-        run: pnpm run build
+        run: pnpm -C src/web build
       - name: Dry-run the built Worker
-        run: pnpm exec wrangler deploy --config .cache/build/server/wrangler.json --dry-run
+        run: pnpm -C src/api run deploy --dry-run
       - name: Deploy the built Worker
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
@@ -69,6 +65,6 @@ jobs:
         run: |
           : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID in the production environment}"
           : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN in the production environment}"
-          pnpm exec wrangler deploy --config .cache/build/server/wrangler.json --message "GitHub Actions ${GITHUB_SHA}"
+          pnpm -C src/api run deploy --message "GitHub Actions ${GITHUB_SHA}"
       - name: Smoke-test static pages, the API, and MCP discovery
-        run: pnpm run test:build "$FRONTEND_URL"
+        run: pnpm -C src/tools test:build "$FRONTEND_URL"

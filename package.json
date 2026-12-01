@@ -3,44 +3,23 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.25.1",
-  "engines": {
-    "node": ">=24"
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.x",
+      "onFail": "download"
+    }
   },
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "dev:local": "node scripts/local-dev.mjs",
-    "dev:local:auth": "node scripts/local-dev.mjs --auth",
-    "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1",
-    "deploy": "pnpm run build && wrangler deploy --config .cache/build/server/wrangler.json",
-    "check": "pnpm run check:app",
-    "check:app": "tsc --noEmit",
-    "check:frontend": "pnpm run check:app",
+    "check": "pnpm -r run check",
     "test": "vitest run",
-    "test:build": "node scripts/smoke-build.mjs",
     "test:watch": "vitest",
-    "test:app": "pnpm test",
-    "test:frontend": "pnpm run test:app"
-  },
-  "dependencies": {
-    "@supabase/supabase-js": "2.118.0",
-    "jose": "6.2.14",
-    "mcp-lite": "0.10.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "react-router": "8.5.1",
-    "zod": "4.6.7"
+    "deploy": "pnpm -C src/web build && pnpm -C src/api run deploy"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.66.0",
-    "@modelcontextprotocol/client": "2.4.0",
     "@types/node": "^24",
-    "@types/react": "19.3.0",
-    "@types/react-dom": "19.3.0",
-    "supabase": "2.122.0",
     "typescript": "^5.9.3",
-    "vite": "^8.0.0",
-    "vitest": "5.1.0",
-    "wrangler": "4.156.0"
+    "vite": "catalog:",
+    "vitest": "5.1.0"
   }
 }

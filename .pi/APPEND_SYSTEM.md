@@ -40,5 +40,5 @@ async function importRecipes(file: File) {
 ### Route ownership
 
 Keep code that serves only one route in that route’s directory under
-`app/routes/`. Use `app/lib/` for shared application logic and domain logic
-that doesn’t belong to a particular route.
+`src/web/routes/` or `src/api/routes/`. Use the corresponding `lib/` for shared
+logic and `src/common/` only for schemas, types, and pure helpers shared by both.

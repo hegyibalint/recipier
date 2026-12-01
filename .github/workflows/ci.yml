@@ -10,8 +10,6 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: '24'
-  SUPABASE_CLI_VERSION: '2.122.0'
   CI: 'true'
   DO_NOT_TRACK: '1'
 
@@ -33,18 +31,14 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          package-manager-cache: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           cache: true
       - run: pnpm install --frozen-lockfile
       - run: pnpm run check
       - run: pnpm test
-      - run: pnpm run build
-      - run: pnpm run test:build
+      - run: pnpm -C src/web build
+      - run: pnpm -C src/tools test:build
 
   database:
     name: Database
@@ -57,14 +51,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          package-manager-cache: false
-      - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
+          cache: true
+      - run: pnpm --filter @recipier/supabase install --frozen-lockfile
         id: cli
-        with:
-          version: ${{ env.SUPABASE_CLI_VERSION }}
       - name: Select an available Postgres port
         # Stay below the runner's ephemeral port range while Docker pulls the image.
         run: |
@@ -87,9 +78,9 @@ jobs:
           PY
       - name: Apply all migrations to a fresh local database
         # Starts only Postgres; no hosted project credentials are present here.
-        run: supabase db start
+        run: pnpm -C src/supabase run cli db start
       - name: Test database constraints, ownership, and range queries
-        run: supabase test db
+        run: pnpm -C src/supabase run cli test db
       - name: Stop the local database
         if: always() && steps.cli.outcome == 'success'
-        run: supabase stop --no-backup
+        run: pnpm -C src/supabase run cli stop --no-backup

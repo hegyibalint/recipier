@@ -1,0 +1,19 @@
+{
+  "name": "@recipier/tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "dev": "node local-dev.mjs",
+    "dev:auth": "node local-dev.mjs --auth",
+    "test:build": "node smoke-build.mjs"
+  },
+  "devDependencies": {
+    "@recipier/api": "workspace:*",
+    "@recipier/common": "workspace:*",
+    "@recipier/supabase": "workspace:*",
+    "@recipier/web": "workspace:*",
+    "@supabase/supabase-js": "catalog:",
+    "vite": "catalog:"
+  }
+}

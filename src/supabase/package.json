@@ -1,0 +1,10 @@
+{
+  "name": "@recipier/supabase",
+  "private": true,
+  "scripts": {
+    "cli": "supabase --workdir .."
+  },
+  "devDependencies": {
+    "supabase": "2.122.0"
+  }
+}

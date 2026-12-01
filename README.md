@@ -19,20 +19,19 @@ list into practical buying instructions. Meal planning stays in the web app.
 
 ## Try it locally
 
-With Node.js 24+ and Docker or Podman running, install with pnpm. If this checkout
-was previously installed with npm, remove the old `node_modules/` first.
+Install [pnpm 12.25.1](https://pnpm.io/installation) and start Docker or Podman.
+pnpm provisions the locked Node.js 24 runtime; no separate Node install is
+needed. If this checkout was previously installed with npm, remove the old
+`node_modules/` first.
 
 ```sh
-# If you don't already have pnpm:
-npm install --global pnpm@12.25.1
 pnpm install --frozen-lockfile
-pnpm run dev:local
+pnpm -C src/tools dev
 ```
-
 
 Open <http://127.0.0.1:5174> to try the app with sample recipes. No hosted
 account is needed. The local setup does not connect to ChatGPT. See the
-[local development guide](specs/local-development.md) for more options.
+[local development guide](docs/local-development.md) for more options.
 
 ## Host your own instance
 
@@ -41,11 +40,20 @@ Vite-built HTML and JavaScript for each page and runs a Worker for the HTTP API
 and MCP endpoint on the same origin.
 
 1. Set up a Supabase project and an app account, then apply the
-   [database migrations](specs/database.md).
+   [database migrations](docs/database.md).
 2. Fill in your project settings using [`.env.example`](.env.example) and deploy
-   the Worker with `pnpm run deploy` or the [GitHub deployment workflow](specs/deployment.md).
+   the Worker with `pnpm run deploy` or the [GitHub deployment workflow](docs/deployment.md).
 3. To connect ChatGPT, configure Supabase OAuth with `/auth/connect` as the
    authorization path. Follow the
-   [MCP setup guide](specs/mcp.md#self-hosted-mcp-setup) to
+   [MCP setup guide](docs/mcp.md#self-hosted-mcp-setup) to
    register the callback and make the token audience match your Worker’s `/mcp`
    URL.
+
+## Find the code
+
+- [`src/web/`](src/web/) — static HTML entries and browser code. Each page keeps its view and tests in `routes/`.
+- [`src/api/`](src/api/) — Worker, HTTP routes, domain services, and MCP tools.
+- [`src/common/`](src/common/) — schemas, types, and pure helpers shared by the web and API.
+- [`src/supabase/`](src/supabase/) — database migrations, access policies, and SQL tests.
+- [`src/tools/`](src/tools/) — local development and build checks.
+- [`docs/`](docs/) — setup guides and specifications.

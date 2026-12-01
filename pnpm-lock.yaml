@@ -181,12 +181,48 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@supabase/supabase-js':
+      specifier: 2.118.0
+      version: 2.118.0
+    vite:
+      specifier: ^8.0.0
+      version: 8.3.5
+    wrangler:
+      specifier: 4.156.0
+      version: 4.156.0
+    zod:
+      specifier: 4.6.7
+      version: 4.6.7
+
 importers:
 
   .:
+    devDependencies:
+      '@types/node':
+        specifier: ^24
+        version: 24.19.2
+      node:
+        specifier: runtime:24.x
+        version: runtime:24.23.0
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.5(@types/node@24.19.2)(esbuild@0.28.2)
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0(@types/node@24.19.2)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2))
+
+  src/api:
     dependencies:
+      '@recipier/common':
+        specifier: workspace:*
+        version: link:../common
       '@supabase/supabase-js':
-        specifier: 2.118.0
+        specifier: 'catalog:'
         version: 2.118.0
       jose:
         specifier: 6.2.14
@@ -194,6 +230,58 @@ importers:
       mcp-lite:
         specifier: 0.10.0
         version: 0.10.0
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@modelcontextprotocol/client':
+        specifier: 2.4.0
+        version: 2.4.0
+      wrangler:
+        specifier: 'catalog:'
+        version: 4.156.0(@types/node@24.19.2)
+
+  src/common:
+    dependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+
+  src/supabase:
+    devDependencies:
+      supabase:
+        specifier: 2.122.0
+        version: 2.122.0
+
+  src/tools:
+    devDependencies:
+      '@recipier/api':
+        specifier: workspace:*
+        version: link:../api
+      '@recipier/common':
+        specifier: workspace:*
+        version: link:../common
+      '@recipier/supabase':
+        specifier: workspace:*
+        version: link:../supabase
+      '@recipier/web':
+        specifier: workspace:*
+        version: link:../web
+      '@supabase/supabase-js':
+        specifier: 'catalog:'
+        version: 2.118.0
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.5(@types/node@24.19.2)(esbuild@0.28.2)
+
+  src/web:
+    dependencies:
+      '@recipier/common':
+        specifier: workspace:*
+        version: link:../common
+      '@supabase/supabase-js':
+        specifier: 'catalog:'
+        version: 2.118.0
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -204,38 +292,23 @@ importers:
         specifier: 8.5.1
         version: 8.5.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       zod:
-        specifier: 4.6.7
+        specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
       '@cloudflare/vite-plugin':
         specifier: 1.66.0
         version: 1.66.0(@types/node@24.19.2)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2))(workerd@1.20261023.1)(wrangler@4.156.0(@types/node@24.19.2))
-      '@modelcontextprotocol/client':
-        specifier: 2.4.0
-        version: 2.4.0
-      '@types/node':
-        specifier: ^24
-        version: 24.19.2
       '@types/react':
         specifier: 19.3.0
         version: 19.3.0
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.0)
-      supabase:
-        specifier: 2.122.0
-        version: 2.122.0
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
       vite:
-        specifier: ^8.0.0
+        specifier: 'catalog:'
         version: 8.3.5(@types/node@24.19.2)(esbuild@0.28.2)
-      vitest:
-        specifier: 5.1.0
-        version: 5.1.0(@types/node@24.19.2)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2))
       wrangler:
-        specifier: 4.156.0
+        specifier: 'catalog:'
         version: 4.156.0(@types/node@24.19.2)
 
 packages:
@@ -1065,6 +1138,116 @@ packages:
   nanoid@3.3.20:
     resolution: {integrity: sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==}
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
+    hasBin: true
+
+  node@runtime:24.23.0:
+    resolution:
+      type: variations
+      variants:
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-VfZnVsG8CrPFFfUckNMVyTS3Z6Qb686IyqqdysuOl2o=
+            type: binary
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-aix-ppc64.tar.gz
+          targets:
+            - cpu: ppc64
+              os: aix
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-/O7r9XwfTxiqaqkhFOYOOlX6ijEhD/+sUqKIaySpV8Y=
+            type: binary
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-darwin-arm64.tar.gz
+          targets:
+            - cpu: arm64
+              os: darwin
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-/qdoTtiYsgQRmoQKgoPnBi62HFoYXBllmW0uv8Nu9mY=
+            type: binary
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-darwin-x64.tar.gz
+          targets:
+            - cpu: x64
+              os: darwin
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-v2XaFw5DeZYYMJifKujlbMU3eX/4NlaNqVXqZqJnp/0=
+            type: binary
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-arm64.tar.gz
+          targets:
+            - cpu: arm64
+              os: linux
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-aLmIcT6CZH2xPP0VFVTEdQg5dGpbukjFI3EFHgw1jYs=
+            type: binary
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-ppc64le.tar.gz
+          targets:
+            - cpu: ppc64le
+              os: linux
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-dszhyX7vNtkMktEIqZ/CmHMfYSMJEvb+EyD5pYW4lLY=
+            type: binary
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-s390x.tar.gz
+          targets:
+            - cpu: s390x
+              os: linux
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-KNCq7b/HTS/7VD2Y1v4fAS0f++P6QvlnYaVmxw9Wb4A=
+            type: binary
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-x64-musl.tar.gz
+          targets:
+            - cpu: x64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-hyRUgxZOYmvMJnEXQ11WQmCcU983omzFHZVFzJlWtJo=
+            type: binary
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-x64.tar.gz
+          targets:
+            - cpu: x64
+              os: linux
+        - resolution:
+            archive: zip
+            bin:
+              node: node.exe
+            integrity: sha256-quHXc230qbqNKapOFWkLBn80RNGcGYj/3cnt+n6fw0g=
+            prefix: node-v24.23.0-win-arm64
+            type: binary
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-win-arm64.zip
+          targets:
+            - cpu: arm64
+              os: win32
+        - resolution:
+            archive: zip
+            bin:
+              node: node.exe
+            integrity: sha256-f4y1WFs4Dlk5KJSMJflN7eqYf19ajVH7vzsqFRHMh3I=
+            prefix: node-v24.23.0-win-x64
+            type: binary
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-win-x64.zip
+          targets:
+            - cpu: x64
+              os: win32
+    version: 24.23.0
     hasBin: true
 
   obug@3.0.0:
@@ -1938,6 +2121,8 @@ snapshots:
       - utf-8-validate
 
   nanoid@3.3.20: {}
+
+  node@runtime:24.23.0: {}
 
   obug@3.0.0: {}
 

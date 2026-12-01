@@ -1,10 +1,10 @@
 # Dependencies and disposable application output
-/node_modules/
+node_modules/
 /.cache/
 # Tool-managed paths (not configurable)
 .wrangler/
-/supabase/.temp/
-/supabase/.branches/
+/src/supabase/.temp/
+/src/supabase/.branches/
 # Local agent settings and credentials
 /.pi/
 .env
