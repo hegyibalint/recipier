@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { exportJWK, generateKeyPair, SignJWT, type JWTPayload } from 'jose';
-import { RouterContextProvider } from 'react-router';
 import { vi } from 'vitest';
 
 const settings = vi.hoisted(() => ({ current: {
@@ -36,11 +35,8 @@ export function mockMcp({ configuration = config, storage }: {
 }
 
 export async function handle(request: Request): Promise<Response> {
-  const { loader, action } = await import('../../app/routes/mcp/route.ts');
-  const args = {
-    request, url: new URL(request.url), pattern: '/mcp', params: {}, context: new RouterContextProvider(),
-  };
-  return ['GET', 'HEAD', 'OPTIONS'].includes(request.method) ? loader(args) : action(args);
+  const { default: worker } = await import('../../app/worker.ts');
+  return worker.fetch(request);
 }
 
 export function token(overrides: JWTPayload = {}, key = pair.privateKey) {

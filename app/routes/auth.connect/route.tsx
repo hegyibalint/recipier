@@ -1,23 +1,18 @@
-import { Form, Link, redirect, useNavigation } from 'react-router';
-import type { Route } from './+types/route';
+import { Form, redirectDocument, useNavigation, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
+import type { PageProps } from '../../lib/page-data';
 import { loadConsentPage, submitConsent } from './consent.client';
 import styles from './styles.module.css';
 
-// Auth remains browser-only; the server renders a loading shell, never a session.
-export function meta() {
-  return [{ title: 'ChatGPT access · Recipier' }];
-}
-
-export async function clientLoader({ request }: Route.ClientLoaderArgs) {
+export async function clientLoader({ request }: Pick<LoaderFunctionArgs, 'request'>) {
   const search = new URL(request.url).search;
   const page = await loadConsentPage(search);
   if (!(page instanceof Response) && !page.signedIn && !page.error) {
-    return redirect('/auth/login' + search);
+    return redirectDocument('/auth/login' + search);
   }
   return page;
 }
 
-export async function clientAction({ request }: Route.ClientActionArgs) {
+export async function clientAction({ request }: Pick<ActionFunctionArgs, 'request'>) {
   return submitConsent(await request.formData(), new URL(request.url).search);
 }
 
@@ -34,7 +29,7 @@ function Introduction() {
   );
 }
 
-export default function Connect({ loaderData, actionData }: Route.ComponentProps) {
+export default function Connect({ loaderData, actionData }: PageProps<typeof clientLoader, typeof clientAction>) {
   const busy = useNavigation().state !== 'idle';
   const authorization = actionData?.revoked ? undefined : loaderData.authorization;
   const status = actionData?.error ?? actionData?.message ?? loaderData.error
@@ -43,12 +38,12 @@ export default function Connect({ loaderData, actionData }: Route.ComponentProps
 
   return (
     <>
-      <p><Link to="/">← My recipes</Link></p>
+      <p><a href="/">← My recipes</a></p>
       <Introduction />
       <p id="status" className={styles.status} role="status">{busy ? 'Working…' : status}</p>
       <fieldset disabled={busy}>
         {!loaderData.signedIn && (
-          <p><Link to="/auth/login">Sign in to Recipier</Link></p>
+          <p><a href="/auth/login">Sign in to Recipier</a></p>
         )}
 
         {authorization && (

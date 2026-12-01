@@ -1,12 +1,13 @@
 import { userDatabase } from './auth/database.server.ts';
-import type { LoaderFunctionArgs } from 'react-router';
 import { z } from 'zod';
 import { planningService } from './planning/service.server.ts';
 import { dateRangeSchema, idSchema } from './planning/schema.ts';
 import { ApiError } from './api-error.server.ts';
 import { apiConfig } from './config.server.ts';
 
-type ApiContext = Pick<LoaderFunctionArgs, 'request' | 'params'> & {
+export type ApiRequest = { request: Request; params?: Record<string, string> };
+
+type ApiContext = Required<ApiRequest> & {
   planning: ReturnType<typeof planningService>;
 };
 type Handler = (context: ApiContext) => Response | Promise<Response>;
@@ -15,7 +16,7 @@ type Handler = (context: ApiContext) => Response | Promise<Response>;
 // ignored until server-side browser authentication and CSRF protection land.
 export function apiRoute(methods: Record<string, Handler>) {
   const allowed = Object.keys(methods).flatMap(method => method === 'GET' ? ['GET', 'HEAD'] : [method]).join(', ');
-  return async ({ request, params }: LoaderFunctionArgs): Promise<Response> => {
+  return async ({ request, params = {} }: ApiRequest): Promise<Response> => {
     let response: Response;
     try {
       const method = request.method === 'HEAD' ? 'GET' : request.method;

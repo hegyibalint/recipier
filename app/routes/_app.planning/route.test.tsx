@@ -6,9 +6,8 @@ import { navigation, renderWithRouter } from '../../../tests/support/router';
 import { calendarWeek, localDate } from '../../lib/planning/calendar';
 import { loadPlanning } from '../../lib/planning/overview.client';
 import { deleteMealtime, reorderMealtimes, saveMealtime } from '../../lib/planning/mealtimes.client';
-import Planning, { clientAction, clientLoader, handle, HydrateFallback, shouldRevalidate } from './route';
+import Planning, { clientAction, clientLoader, HydrateFallback, shouldRevalidate } from './route';
 import { MealtimeControls } from './mealtime-controls';
-import type { Route } from './+types/route';
 
 vi.mock('../../lib/planning/overview.client', () => ({ loadPlanning: vi.fn() }));
 
@@ -24,10 +23,10 @@ const planning = { mealtimes: [breakfast, lunch], entries: [], recipes: [], erro
 const loaderData = { week, today, ...planning };
 
 function render(data: unknown = loaderData, path = '/planning') {
-  return renderWithRouter(createElement(Planning, { loaderData: data } as Route.ComponentProps), path);
+  return renderWithRouter(createElement(Planning, { loaderData: data } as Parameters<typeof Planning>[0]), path);
 }
 function load(query = '') {
-  return clientLoader({ request: new Request('http://localhost/planning' + query) } as Route.ClientLoaderArgs);
+  return clientLoader({ request: new Request('http://localhost/planning' + query) });
 }
 afterEach(() => vi.useRealTimers());
 
@@ -55,7 +54,6 @@ test('loader preserves authentication redirects and recoverable load errors', as
 
 test('calendar presents seven dated columns and one equal-space row per meal, not per hour', () => {
   const html = render();
-  assert.deepEqual(handle, { contentWidth: 'wide' });
   assert.match(html, /href="\/shopping-list\?from=2026-11-02&amp;through=2026-11-08"[^>]*>Shopping list/);
   assert.match(html, /role="table" aria-labelledby="week-heading"/);
   assert.equal((html.match(/role="columnheader"/g) ?? []).length, 8);
@@ -176,7 +174,7 @@ test('planning handles meal row mutations in place', async () => {
     request: new Request('http://localhost/planning?week=2026-11-02&day=2026-11-06', {
       method: 'POST', body: new URLSearchParams(fields),
     }),
-  } as Route.ClientActionArgs);
+  });
   await act([['intent', 'create'], ['name', 'Breakfast']]);
   await act([['intent', 'update'], ['id', 'breakfast'], ['name', 'Brunch']]);
   await act([['intent', 'delete'], ['id', 'lunch']]);

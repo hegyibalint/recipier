@@ -1,0 +1,4 @@
+allowBuilds:
+  esbuild: true
+  fsevents: false # The macOS package ships a prebuilt binary.
+  workerd: true

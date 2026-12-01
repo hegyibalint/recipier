@@ -5,16 +5,15 @@ import { navigation, renderWithRouter } from '../../../tests/support/router';
 import { planningRequest } from '../../lib/planning/api.client';
 import ShoppingList, { clientAction, clientLoader } from './route';
 import { ExtraIngredientEditor } from './extra-ingredient-editor';
-import type { Route } from './+types/route';
 
 vi.mock('../../lib/planning/api.client', () => ({ planningRequest: vi.fn() }));
 
 function load(query = '') {
-  return clientLoader({ request: new Request('http://localhost/shopping-list' + query) } as Route.ClientLoaderArgs);
+  return clientLoader({ request: new Request('http://localhost/shopping-list' + query) });
 }
 
 function render(loaderData: unknown, actionData?: unknown) {
-  return renderWithRouter(createElement(ShoppingList, { loaderData, actionData } as Route.ComponentProps), '/shopping-list');
+  return renderWithRouter(createElement(ShoppingList, { loaderData, actionData } as Parameters<typeof ShoppingList>[0]), '/shopping-list');
 }
 
 const plannedRequests = () => vi.mocked(planningRequest).mock.calls.filter(([path]) => path === 'shopping-list');
@@ -194,7 +193,7 @@ function change(fields: Record<string, string>, quantities: [string, string][] =
     body.append('unit', unit);
   }
   const request = new Request('http://localhost/shopping-list?mode=next-week', { method: 'POST', body });
-  return clientAction({ request } as Route.ClientActionArgs);
+  return clientAction({ request });
 }
 
 test('adds and edits structured ingredients, then removes by id', async () => {

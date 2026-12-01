@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { api, assertOwner, id } from '../../../tests/support/api.ts';
-import { loader } from './route.ts';
+import { handle as loader } from './route.ts';
 
 const route = 'mealtimes';
 const table = 'mealtimes';

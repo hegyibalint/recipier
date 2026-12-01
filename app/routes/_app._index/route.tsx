@@ -1,14 +1,8 @@
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { Card } from '../../components/card';
 import { loadRecipes, recipeLimit, type RecipeRow } from '../../lib/recipes/store.client';
-import type { Route } from './+types/route';
+import type { PageProps } from '../../lib/page-data';
 import styles from './styles.module.css';
-
-export const handle = { contentWidth: 'wide' };
-
-export function meta() {
-  return [{ title: 'My recipes · Recipier' }];
-}
 
 export function clientLoader() {
   return loadRecipes();
@@ -18,7 +12,7 @@ export function HydrateFallback() {
   return <><h1 className={`page-title ${styles.title}`}>My recipes</h1><p role="status">Loading your recipes…</p></>;
 }
 
-export default function Recipes({ loaderData }: Route.ComponentProps) {
+export default function Recipes({ loaderData }: PageProps<typeof clientLoader>) {
   const [params] = useSearchParams();
   const query = (params.get('q') ?? '').trim().toLocaleLowerCase();
   const recipes = loaderData.recipes.filter(({ document }) => !query ||
@@ -31,7 +25,7 @@ export default function Recipes({ loaderData }: Route.ComponentProps) {
         <section className={styles.empty}>
           <h2>{query ? 'No matching recipes' : 'No recipes yet'}</h2>
           <p>{query ? 'Try another search, or return to all recipes.' : 'Your saved recipes will appear here.'}</p>
-          {query && <Link to="/">All recipes</Link>}
+          {query && <a href="/">All recipes</a>}
         </section>
       )}
       <div className={styles.list}>
@@ -47,7 +41,7 @@ function RecipeCard({ row }: { row: RecipeRow }) {
   return (
     <Card as="article" className={styles.card}>
       <header className={styles.cardHeading}>
-        <h2><Link to={`/recipes/${row.id}`}>{recipe.title}</Link></h2>
+        <h2><a href={`/recipes/${row.id}`}>{recipe.title}</a></h2>
         <p className={styles.subtitle}>{recipe.subtitle}</p>
       </header>
       <p className={`recipe-text ${styles.description}`}>{recipe.description}</p>

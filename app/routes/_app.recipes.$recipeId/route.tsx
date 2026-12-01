@@ -1,49 +1,48 @@
-import { Link, useNavigation, useRevalidator } from 'react-router';
+import { useEffect } from 'react';
+import { useNavigation, useRevalidator, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
 import { ConfirmDelete } from '../../components/confirm-delete';
 import { Stepper } from '../../components/stepper';
 import { RecipeContents } from '../../components/recipe-contents';
 import { EditableTitle } from './editable-title';
 import { deleteRecipe, loadRecipe, renameRecipe } from '../../lib/recipes/store.client';
-import type { Route } from './+types/route';
+import type { PageProps } from '../../lib/page-data';
 import styles from './styles.module.css';
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  const title = loaderData?.recipe?.document.title ?? (loaderData?.notFound ? 'Recipe not found' : 'Recipe');
-  return [{ title: `${title} · Recipier` }];
+export function clientLoader({ params }: Pick<LoaderFunctionArgs, 'params'>) {
+  return loadRecipe(params.recipeId ?? '');
 }
 
-export function clientLoader({ params }: Route.ClientLoaderArgs) {
-  return loadRecipe(params.recipeId);
-}
-
-export async function clientAction({ request, params }: Route.ClientActionArgs) {
-  const form = await request.formData();
+export async function clientAction({ request, params }: Pick<ActionFunctionArgs, 'request' | 'params'>) {
   if (request.method !== 'POST') return { error: 'Unknown action.' };
-  if (form.get('intent') === 'rename') return renameRecipe(params.recipeId, form.get('title'));
-  if (form.get('intent') === 'delete') return deleteRecipe(params.recipeId);
+  const form = await request.formData();
+  const id = params.recipeId ?? '';
+  if (form.get('intent') === 'rename') return renameRecipe(id, form.get('title'));
+  if (form.get('intent') === 'delete') return deleteRecipe(id);
   return { error: 'Unknown action.' };
 }
 
 export function HydrateFallback() {
   return (
     <>
-      <nav className={styles.navigation} aria-label="Recipes"><Link to="/">← My recipes</Link></nav>
+      <nav className={styles.navigation} aria-label="Recipes"><a href="/">← My recipes</a></nav>
       <h1 className={styles.title}>Recipe</h1>
       <p role="status">Loading your recipe…</p>
     </>
   );
 }
 
-export default function Recipe({ loaderData, actionData }: Route.ComponentProps) {
+export default function Recipe({ loaderData, actionData }: PageProps<typeof clientLoader, typeof clientAction>) {
   const revalidator = useRevalidator();
   const navigation = useNavigation();
   const busy = navigation.state !== 'idle' || revalidator.state !== 'idle';
   const deleting = navigation.state !== 'idle' && navigation.formData?.get('intent') === 'delete';
   const row = loaderData.recipe;
+  const title = row?.document.title ?? (loaderData.notFound ? 'Recipe not found' : 'Recipe');
+  useEffect(() => { document.title = `${title} · Recipier`; }, [title]);
   return (
     <>
       <nav className={styles.navigation} aria-label="Recipes">
-        <Link to="/">← My recipes</Link>
+        <a href="/">← My recipes</a>
       </nav>
       {actionData?.error && <p role="alert">{actionData.error}</p>}
       {row ? (

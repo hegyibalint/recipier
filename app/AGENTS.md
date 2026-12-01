@@ -2,13 +2,15 @@
 
 ## Routing
 
-- Use React Router's official `@react-router/fs-routes` convention in `app/routes/`.
-- Dots separate URL segments, `$name` is a parameter, and `_index` is an index route.
-- Use supported route folders (`auth.login/route.tsx`) to colocate page styles and
-  helpers. Arbitrary nested directories do not define routes.
-- API/resource routes use `.ts` files with loaders/actions and no default component.
-- Keep shared services and components outside `routes/`. Do not add a custom scanner
-  or a third-party routing convention.
+- List page HTML files explicitly in `vite.config.ts`. Each points at its own
+  `page.tsx` in `app/routes/`, next to its view, styles, and tests.
+- Use `app/public/_redirects` for static rewrites of parameterized page URLs.
+  Keep each page's client route consistent with its public URL.
+- Use ordinary `<a>` links between documents. React Router's client data router
+  handles in-page forms and revalidation only; use `redirectDocument` to cross
+  to another document from a loader or action.
+- Dispatch API methods and paths explicitly in `app/worker.ts` and its handlers.
+  Do not couple them to React Router.
 
 ## Application logic and tests
 
@@ -16,10 +18,9 @@
   planning, auth). Do not introduce a separate `features/` layer.
 - Keep shared React UI in `components/` and route-specific UI in its route folder.
 - Use the shared native `Dialog` for modal UI and `ConfirmDelete` for destructive
-  confirmations, not browser `confirm()`. Keep route actions responsible for mutations.
+  confirmations, not browser `confirm()`. Keep browser route actions responsible for UI mutations.
 - Colocate unit, component, and mocked handler tests as `*.test.ts` / `*.test.tsx`.
-  Use official route folders so sibling tests/helpers are not endpoints.
-- Use Vitest (`npm test`, `npm run test:watch`), not a custom TS transpilation loader.
+- Use Vitest (`pnpm test`, `pnpm run test:watch`), not a custom TS transpilation loader.
 - Cross-app tests and shared test fixtures/mocks live in root `tests/`.
   Future real-app/local-Supabase E2E tests belong in `tests/e2e/`, not `app/`.
 - Direct database/RLS tests stay in `supabase/tests/database/`.

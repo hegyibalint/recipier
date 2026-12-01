@@ -6,7 +6,6 @@ import { document, id, row } from '../../../tests/support/recipes.ts';
 import * as router from 'react-router';
 import { deleteRecipe, renameRecipe } from '../../lib/recipes/store.client.ts';
 import * as page from './route.tsx';
-import type { Route } from './+types/route';
 
 vi.mock('../../lib/recipes/store.client.ts', () => ({ loadRecipe: vi.fn(), deleteRecipe: vi.fn(), renameRecipe: vi.fn() }));
 
@@ -23,7 +22,7 @@ function pageModule(options: Options = {}) {
 }
 function renderPage(loaderData: unknown, actionData?: unknown, options?: Options) {
   pageModule(options);
-  return renderWithRouter(createElement(Recipe, { loaderData, actionData } as Route.ComponentProps));
+  return renderWithRouter(createElement(Recipe, { loaderData, actionData } as Parameters<typeof Recipe>[0]));
 }
 
 test('detail action only deletes for an explicit POST delete intent using the route ID', async () => {
@@ -32,7 +31,7 @@ test('detail action only deletes for an explicit POST delete intent using the ro
   const action = (intent: string, method = 'POST') => clientAction({
     params: { recipeId: id },
     request: new Request('http://localhost/recipes/' + id, { method, body: new URLSearchParams({ intent, recipeId: 'untrusted' }) }),
-  } as Route.ClientActionArgs);
+  });
   assert.deepEqual(await action('unknown'), { error: 'Unknown action.' });
   assert.deepEqual(await action('delete', 'PUT'), { error: 'Unknown action.' });
   assert.deepEqual(calls, []);
@@ -49,7 +48,7 @@ test('rename action uses the route ID and forwards only the title', async () => 
     request: new Request('http://localhost/recipes/' + id, {
       method: 'POST', body: new URLSearchParams({ intent: 'rename', title: 'New title', recipeId: 'untrusted' }),
     }),
-  } as Route.ClientActionArgs);
+  });
   assert.deepEqual(result, { savedTitle: 'New title' });
   assert.deepEqual(vi.mocked(renameRecipe).mock.calls, [[id, 'New title']]);
 });
@@ -88,7 +87,6 @@ test('full page shows metadata, ingredients, all components, dependencies, and r
   assert.match(html, /href="\/"/);
   assert.doesNotMatch(html, /<details|\$\{[ic]:|class="panel|class="eyebrow"|Amounts are shown/);
   assert.ok(html.indexOf('Saved <time') > html.indexOf('<footer'));
-  assert.deepEqual(pageModule().meta({ loaderData: { recipe: row } } as Route.MetaArgs), [{ title: 'Garlic butter · Recipier' }]);
 });
 
 test('yield is a compact, disabled visual control beside the title', () => {

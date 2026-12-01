@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Form, Link, useLocation, useNavigation } from 'react-router';
+import { Form, useLocation, useNavigation } from 'react-router';
 import { RecipeSearch } from './recipe-search';
 import styles from './app-shell.module.css';
 
@@ -20,7 +20,7 @@ export function AppShell({ children, loading = false, wide = false }: {
     <div className={styles.shell}>
       <a className={styles.skipLink} href="#main-content">Skip to content</a>
       <header className={styles.header}>
-        <Link className={styles.brand} to="/">Recipier</Link>
+        <a className={styles.brand} href="/">Recipier</a>
         <div className={styles.headerActions}>
           <RecipeSearch />
           <SignOut disabled={busy} />
@@ -32,10 +32,10 @@ export function AppShell({ children, loading = false, wide = false }: {
             {destinations.map(({ to, label }) => {
               const active = pathname === to || (to === '/' ? pathname.startsWith('/recipes/') : pathname.startsWith(`${to}/`));
               return (
-                <Link key={to} to={to} className={styles.destination}
+                <a key={to} href={to} className={styles.destination}
                   aria-current={active ? (pathname === to ? 'page' : 'location') : undefined}>
                   {label}
-                </Link>
+                </a>
               );
             })}
           </nav>

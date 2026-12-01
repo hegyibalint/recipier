@@ -1,8 +1,8 @@
 # Meal-planning HTTP API
 
-Planning routes are served by the React Router app on the same origin as its pages.
-Route modules live in `app/routes/api.*/route.ts` using React Router's official
-file-route convention; database operations live in
+The Worker in `app/worker.ts` serves planning routes on the same origin as the
+static pages. It dispatches plain HTTP requests to `app/routes/api.*/route.ts`;
+database operations live in
 `app/lib/planning/service.server.ts` and use Supabase's Data API with user JWTs.
 They do not call the `get_meal_plan` database RPC.
 

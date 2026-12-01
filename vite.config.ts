@@ -1,6 +1,6 @@
+import { resolve } from 'node:path';
 import { cloudflare } from '@cloudflare/vite-plugin';
-import { reactRouter } from '@react-router/dev/vite';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -8,7 +8,7 @@ export default defineConfig(({ mode, command }) => {
   const localDevelopment = command === 'serve' && mode === 'sandbox';
   if (localDevelopment) {
     if (env.SUPABASE_URL !== 'http://127.0.0.1:54321') {
-      throw new Error('Local development must use http://127.0.0.1:54321. Run npm run dev:local.');
+      throw new Error('Local development must use http://127.0.0.1:54321. Run pnpm run dev:local.');
     }
   } else if (project.protocol !== 'https:' || project.origin !== env.SUPABASE_URL) {
     throw new Error('SUPABASE_URL must be an HTTPS project origin.');
@@ -27,11 +27,24 @@ export default defineConfig(({ mode, command }) => {
   // Expose exactly these public values, not every variable sharing their prefixes.
   const publicSettings = ['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'DEMO_USER_ID', 'MCP_CLIENT_ID'];
   return {
-    cacheDir: '.cache/vite',
-    // Let resource routes handle preflight; Vite otherwise answers OPTIONS first.
+    root: 'app',
+    cacheDir: resolve('.cache/vite'),
+    build: { outDir: resolve('.cache/build'), emptyOutDir: true },
+    input: [
+      'index.html', 'planning.html', 'shopping-list.html',
+      'templates/recipe.html', 'templates/meal-slot.html',
+      'auth/login.html', 'auth/connect.html', 'auth/logout.html',
+    ],
+    oxc: { jsx: { runtime: 'automatic' } },
+    // Let API handlers own preflight; Vite otherwise answers OPTIONS first.
     server: { cors: false },
     preview: { cors: false },
-    plugins: [cloudflare({ viteEnvironment: { name: 'ssr' } }), reactRouter()],
+    plugins: [cloudflare({
+      configPath: resolve('wrangler.jsonc'),
+      viteEnvironment: { name: 'server' },
+      persistState: false,
+      experimental: { headersAndRedirectsDevModeSupport: true },
+    }), staticHeaders(project.origin)],
     envPrefix: [],
     define: {
       ...Object.fromEntries(publicSettings.map(name => [
@@ -41,7 +54,28 @@ export default defineConfig(({ mode, command }) => {
       'import.meta.env.LOCAL_DEV_LOGIN': JSON.stringify(localDevelopment ? env.LOCAL_DEV_LOGIN ?? '' : ''),
     },
     environments: {
-      ssr: { define: { 'import.meta.env.MCP_RESOURCE_URL': JSON.stringify(env.MCP_RESOURCE_URL ?? '') } },
+      server: { define: { 'import.meta.env.MCP_RESOURCE_URL': JSON.stringify(env.MCP_RESOURCE_URL ?? '') } },
     },
   };
 });
+
+function staticHeaders(supabaseOrigin: string): Plugin {
+  return {
+    name: 'recipier-static-headers',
+    apply: 'build',
+    applyToEnvironment: environment => environment.name === 'client',
+    generateBundle() {
+      const csp = [
+        "default-src 'none'", "script-src 'self'", "style-src 'self'",
+        `connect-src 'self' ${supabaseOrigin}`, "base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'",
+      ].join('; ');
+      this.emitFile({ type: 'asset', fileName: '_headers', source: [
+        '/*',
+        '  Referrer-Policy: no-referrer',
+        '  X-Content-Type-Options: nosniff',
+        `  Content-Security-Policy: ${csp}`,
+        '',
+      ].join('\n') });
+    },
+  };
+}

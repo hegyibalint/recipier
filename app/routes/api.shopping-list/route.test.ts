@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { api, assertOwner, id, range, page, recipe, source } from '../../../tests/support/api.ts';
-import { loader } from './route.ts';
+import { handle as loader } from './route.ts';
 
 test('shopping list embeds recipes using direct filters, scales usages, and never traverses component references', async () => {
   const handler = api(loader, request => {

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useNavigation, useRevalidator } from 'react-router';
+import { useEffect, useState } from 'react';
+import { useNavigation, useRevalidator, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
 import { z } from 'zod';
 import { calendarDate, calendarWeek, shiftDate } from '../../lib/planning/calendar';
 import { addEntry, loadEntries, removeEntry, type PlanEntry } from '../../lib/planning/entries.client';
@@ -7,7 +7,7 @@ import type { Mealtime } from '../../lib/planning/mealtimes.client';
 import { loadPlanning } from '../../lib/planning/overview.client';
 import { dateSchema, idSchema } from '../../lib/planning/schema';
 import type { RecipeChoice } from '../../lib/recipes/choices.client';
-import type { Route } from './+types/route';
+import type { PageProps } from '../../lib/page-data';
 import { AssignedRecipes } from './assigned-recipes';
 import { RecipePicker } from './recipe-picker';
 import styles from './styles.module.css';
@@ -25,11 +25,7 @@ type SlotData = {
   notFound?: boolean;
 };
 
-export function meta({ loaderData }: Route.MetaArgs) {
-  return [{ title: `${loaderData?.meal?.name ?? 'Meal slot'} · Planning · Recipier` }];
-}
-
-export async function clientLoader({ params }: Route.ClientLoaderArgs): Promise<SlotData | Response> {
+export async function clientLoader({ params }: Pick<LoaderFunctionArgs, 'params'>): Promise<SlotData | Response> {
   const empty: SlotData = { date: null, meal: null, entries: [], recipes: [] };
   const parsed = slotParams.safeParse(params);
   if (!parsed.success) return { ...empty, notFound: true };
@@ -44,7 +40,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs): Promise<
   };
 }
 
-export async function clientAction({ request, params }: Route.ClientActionArgs): Promise<{ error?: string } | Response> {
+export async function clientAction({ request, params }: Pick<ActionFunctionArgs, 'request' | 'params'>): Promise<{ error?: string } | Response> {
   if (request.method !== 'POST') return { error: 'Unknown action.' };
   const parsed = slotParams.safeParse(params);
   if (!parsed.success) return { error: 'This meal slot isn’t available.' };
@@ -77,7 +73,7 @@ export function HydrateFallback() {
   return <><h1 className="page-title">Meal slot</h1><p role="status">Loading your meal slot…</p></>;
 }
 
-export default function MealSlot({ loaderData, actionData }: Route.ComponentProps) {
+export default function MealSlot({ loaderData, actionData }: PageProps<typeof clientLoader, typeof clientAction>) {
   // Keep the search draft on the page while a submission revalidates the slot.
   const [query, setQuery] = useState('');
   const navigation = useNavigation();
@@ -85,11 +81,13 @@ export default function MealSlot({ loaderData, actionData }: Route.ComponentProp
   const busy = navigation.state !== 'idle' || revalidator.state !== 'idle';
   const submittedRecipe = navigation.state === 'idle' ? null : navigation.formData?.get('recipe_id');
   const { date, meal, entries, recipes, error, notFound } = loaderData;
+  const title = meal?.name ?? 'Meal slot';
+  useEffect(() => { document.title = `${title} · Planning · Recipier`; }, [title]);
 
   return (
     <div aria-busy={busy}>
       <nav className={styles.back} aria-label="Planning">
-        <Link to={date ? weekPath(date) : '/planning'}>← Back to week</Link>
+        <a href={date ? weekPath(date) : '/planning'}>← Back to week</a>
       </nav>
       <header className={styles.intro}>
         <h1 className={`page-title ${styles.title}`}>{meal?.name ?? 'Meal slot'}</h1>

@@ -1,5 +1,4 @@
 import { StreamableHttpTransport } from 'mcp-lite';
-import type { LoaderFunctionArgs } from 'react-router';
 import { userDatabase } from '../../lib/auth/database.server.ts';
 import { mcpConfig } from '../../lib/config.server.ts';
 import { mcpEndpoints } from '../../lib/mcp-endpoints.ts';
@@ -13,7 +12,7 @@ const noStore = 'private, no-store';
 
 let endpoint: ReturnType<typeof configure> | undefined;
 
-async function handle({ request }: LoaderFunctionArgs): Promise<Response> {
+export async function handle(request: Request): Promise<Response> {
   try {
     endpoint ??= configure();
   } catch {
@@ -73,5 +72,3 @@ function notConfigured() {
     status: 503, headers: { 'Cache-Control': noStore },
   });
 }
-
-export { handle as loader, handle as action };

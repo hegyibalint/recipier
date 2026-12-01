@@ -5,13 +5,12 @@ import { renderWithRouter } from '../../../tests/support/router.tsx';
 import { document, row } from '../../../tests/support/recipes.ts';
 import type { RecipeRow } from '../../lib/recipes/store.client.ts';
 import Recipes from './route.tsx';
-import type { Route } from './+types/route';
 
 vi.mock('../../lib/auth/session.client.ts', () => ({ errorMessage: vi.fn(), signOut: vi.fn() }));
 vi.mock('../../lib/recipes/store.client.ts', () => ({ loadRecipes: vi.fn(), recipeLimit: 50 }));
 
 function renderCards(recipes: RecipeRow[], path = '/') {
-  return renderWithRouter(createElement(Recipes, { loaderData: { recipes } } as Route.ComponentProps), path);
+  return renderWithRouter(createElement(Recipes, { loaderData: { recipes } }), path);
 }
 
 test('recipe cards present a linked title, supporting subtitle, and description in order', () => {

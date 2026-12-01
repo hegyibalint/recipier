@@ -1,4 +1,4 @@
-import { redirect } from 'react-router';
+import { redirectDocument } from 'react-router';
 import { z } from 'zod';
 import { allowedUser, errorMessage } from '../auth/session.client';
 import { supabase } from '../auth/supabase.client';
@@ -10,7 +10,7 @@ export type RecipeChoice = z.infer<typeof choiceSchema>;
 export async function loadRecipeChoices(): Promise<{ recipes: RecipeChoice[]; error?: string } | Response> {
   try {
     const user = await allowedUser();
-    if (!user) return redirect('/auth/login');
+    if (!user) return redirectDocument('/auth/login');
     const recipes: RecipeChoice[] = [];
     for (;;) {
       const { data, error, count } = await supabase.from('recipes')

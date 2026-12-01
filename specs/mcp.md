@@ -1,7 +1,8 @@
 # MCP service
 
-MCP is served by the same Cloudflare Worker as the pages and planning HTTP API.
-Supabase remains the OAuth issuer and database provider. There are no Edge
+The Cloudflare Worker serves MCP and the planning HTTP API. The pages are static
+assets deployed on the same origin. Supabase remains the OAuth issuer and database
+provider. There are no Edge
 Functions, durable MCP sessions, or application HTTP callbacks.
 
 ## Endpoints and configuration
@@ -19,7 +20,7 @@ origin in production. Set it in `.env` or the shell before building:
 
 ```sh
 # Replace the example origin with your configured public HTTPS origin.
-MCP_RESOURCE_URL=https://recipier.example/mcp npm run dev
+MCP_RESOURCE_URL=https://recipier.example/mcp pnpm run dev
 ```
 
 The local server can exercise discovery and HTTP handling using that canonical

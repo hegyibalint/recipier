@@ -1,0 +1,6 @@
+/meals /planning 302
+/meals/ /planning 302
+/recipes/:recipeId /templates/recipe 200
+/recipes/:recipeId/ /templates/recipe 200
+/planning/:date/:mealtimeId /templates/meal-slot 200
+/planning/:date/:mealtimeId/ /templates/meal-slot 200

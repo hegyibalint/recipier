@@ -1,28 +1,24 @@
-import { Form, redirect, useNavigation } from 'react-router';
+import { Form, redirectDocument, useNavigation, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
 import { allowedUser, errorMessage, signIn } from '../../lib/auth/session.client';
 import { authorizationId } from '../../lib/auth/consent';
-import type { Route } from './+types/route';
+import type { PageProps } from '../../lib/page-data';
 import styles from './styles.module.css';
 
-export function meta() {
-  return [{ title: 'Sign in · Recipier Invite-Only Beta' }];
-}
-
-export async function clientLoader({ request }: Route.ClientLoaderArgs) {
+export async function clientLoader({ request }: Pick<LoaderFunctionArgs, 'request'>) {
   try {
     const next = destination(request.url);
-    if (await allowedUser()) return redirect(next);
+    if (await allowedUser()) return redirectDocument(next);
     return {};
   } catch (error) {
     return { error: errorMessage(error) };
   }
 }
 
-export async function clientAction({ request }: Route.ClientActionArgs) {
+export async function clientAction({ request }: Pick<ActionFunctionArgs, 'request'>) {
   try {
     const next = destination(request.url);
     await signIn(await request.formData());
-    return redirect(next);
+    return redirectDocument(next);
   } catch (error) {
     return { error: errorMessage(error) };
   }
@@ -47,7 +43,7 @@ export function HydrateFallback() {
   );
 }
 
-export default function Login({ loaderData, actionData }: Route.ComponentProps) {
+export default function Login({ loaderData, actionData }: PageProps<typeof clientLoader, typeof clientAction>) {
   const busy = useNavigation().state !== 'idle';
   const error = actionData?.error ?? loaderData.error;
   return (

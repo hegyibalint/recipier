@@ -1,4 +1,4 @@
-import { Link, useNavigation, useRevalidator } from 'react-router';
+import { Link, useNavigation, useRevalidator, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
 import { Button } from '../../components/button';
 import { Stepper } from '../../components/stepper';
 import { planningRequest } from '../../lib/planning/api.client';
@@ -9,16 +9,12 @@ import { changeExtras, loadExtras } from './extras.client';
 import { ShoppingExtras } from './extras';
 import { Quantities } from './quantities';
 import { maxShoppingDays, shoppingSelection, type ShoppingMode } from './range';
-import type { Route } from './+types/route';
+import type { PageProps } from '../../lib/page-data';
 import styles from './styles.module.css';
 
 const formatDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 
-export function meta() {
-  return [{ title: 'Shopping list · Recipier' }];
-}
-
-export async function clientLoader({ request }: Route.ClientLoaderArgs) {
+export async function clientLoader({ request }: Pick<LoaderFunctionArgs, 'request'>) {
   const selected = shoppingSelection(new URL(request.url).searchParams);
   const [planned, extras] = await Promise.all([loadPlanned(selected.range), loadExtras()]);
   if (planned instanceof Response) return planned;
@@ -26,7 +22,7 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   return { ...selected, ...planned, ...extras };
 }
 
-export function clientAction({ request }: Route.ClientActionArgs) {
+export function clientAction({ request }: Pick<ActionFunctionArgs, 'request'>) {
   return changeExtras(request);
 }
 
@@ -55,7 +51,7 @@ export function HydrateFallback() {
   return <><h1 className="page-title">Shopping list</h1><p role="status">Loading your shopping list…</p></>;
 }
 
-export default function ShoppingList({ loaderData, actionData }: Route.ComponentProps) {
+export default function ShoppingList({ loaderData, actionData }: PageProps<typeof clientLoader, typeof clientAction>) {
   const { selection, range, rangeError, loadError, totals, extras, extrasError } = loaderData;
   const navigation = useNavigation();
   const revalidator = useRevalidator();
@@ -77,7 +73,7 @@ export default function ShoppingList({ loaderData, actionData }: Route.Component
             {totals.map(({ key, ...item }) => <IngredientRow key={key} {...item} />)}
           </ul>
         ) : (
-          <p>No ingredients found for these dates. <Link to={range ? `/planning?week=${range.from}` : '/planning'}>View meal plan</Link></p>
+          <p>No ingredients found for these dates. <a href={range ? `/planning?week=${range.from}` : '/planning'}>View meal plan</a></p>
         )}
       </section>
       <ShoppingExtras items={extras} loadError={extrasError} result={actionData} busy={busy}
@@ -145,7 +141,7 @@ function IngredientRow({ name, description, original_names, recipes, ...total }:
         <ul className={styles.contributions} aria-label="Recipe contributions">
           {recipes.map(({ id, title, ...contribution }) => (
             <li key={id}>
-              <Link to={`/recipes/${id}`}>{title}</Link>
+              <a href={`/recipes/${id}`}>{title}</a>
               <Quantities {...contribution} />
             </li>
           ))}

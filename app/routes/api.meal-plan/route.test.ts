@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { api, assertOwner, owner, id, range, entry, page } from '../../../tests/support/api.ts';
-import { loader } from './route.ts';
+import { handle as loader } from './route.ts';
 
 test('meal-plan GET uses direct date filters, not an RPC, and returns every page', async () => {
   const handler = api(loader, (request, number) => {

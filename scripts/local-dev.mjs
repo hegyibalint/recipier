@@ -19,7 +19,7 @@ if (!env.DOCKER_HOST) {
       const socket = execFileSync('podman', ['machine', 'inspect', '--format', '{{.ConnectionInfo.PodmanSocket.Path}}'], { encoding: 'utf8' }).trim();
       env.DOCKER_HOST = `unix://${socket}`;
     } catch {
-      throw new Error('Start Docker or a Podman machine before running npm run dev:local.');
+      throw new Error('Start Docker or a Podman machine before running pnpm run dev:local.');
     }
   }
 }
@@ -84,7 +84,7 @@ for (const entry of assignments) {
 }
 
 console.log(`\nLocal development: http://127.0.0.1:${port}\n${manualAuth ? 'Manual login' : 'Automatic local login'}\nEmail: ${localUser.email}\nPassword: ${localUser.password}\nShopping example: http://127.0.0.1:${port}/shopping-list?from=${plan.from}&through=${plan.through}\n`);
-const app = spawn('npm', ['run', 'dev', '--', '--mode', 'sandbox', '--port', port, '--strictPort'], {
+const app = spawn('pnpm', ['run', 'dev', '--mode', 'sandbox', '--port', port, '--strictPort'], {
   stdio: 'inherit',
   env: {
     ...process.env,

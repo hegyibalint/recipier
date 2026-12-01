@@ -49,7 +49,7 @@ async function ensureLocalLogin() {
     if (session) return;
 
     const { error } = await supabase.auth.signInWithPassword(JSON.parse(import.meta.env.LOCAL_DEV_LOGIN));
-    if (error) throw new Error('Local auto-login failed. Restart npm run dev:local.');
+    if (error) throw new Error('Local auto-login failed. Restart pnpm run dev:local.');
   })();
 
   try {

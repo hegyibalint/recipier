@@ -1,7 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { clientAction } from './route';
 import { errorMessage, signOut } from '../../lib/auth/session.client';
-import type { Route } from './+types/route';
 
 vi.mock('../../lib/auth/session.client', () => ({
   signOut: vi.fn(),
@@ -10,7 +9,7 @@ vi.mock('../../lib/auth/session.client', () => ({
 
 const args = (method: string) => ({
   request: new Request('http://localhost/auth/logout', { method }),
-}) as Route.ClientActionArgs;
+});
 
 test('sign-out clears the browser session and redirects to login', async () => {
   vi.mocked(signOut).mockResolvedValueOnce();

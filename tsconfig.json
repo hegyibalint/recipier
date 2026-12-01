@@ -5,9 +5,7 @@
     "tests/**/*.ts",
     "tests/**/*.tsx",
     "vitest.config.ts",
-    "vite.config.ts",
-    "react-router.config.ts",
-    ".react-router/types/**/*"
+    "vite.config.ts"
   ],
   "compilerOptions": {
     "target": "ES2022",
@@ -17,7 +15,6 @@
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "types": ["vite/client", "node"],
-    "rootDirs": [".", "./.react-router/types"],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,

@@ -1,4 +1,4 @@
-import { redirect } from 'react-router';
+import { redirectDocument } from 'react-router';
 import { recipeSchema, type Recipe } from './schema.ts';
 import { allowedUser, errorMessage } from '../auth/session.client';
 import { supabase } from '../auth/supabase.client';
@@ -15,7 +15,7 @@ type RecipeResult =
 export async function loadRecipe(id: string): Promise<RecipeResult | Response> {
   try {
     const user = await allowedUser();
-    if (!user) return redirect('/auth/login');
+    if (!user) return redirectDocument('/auth/login');
 
     // Reject invalid UUIDs before querying Postgres. Missing and inaccessible rows
     // share the same not-found state, so other users' recipes are never disclosed.
@@ -40,7 +40,7 @@ export async function loadRecipe(id: string): Promise<RecipeResult | Response> {
 export async function renameRecipe(id: string, value: unknown): Promise<{ error: string; savedTitle?: never } | { savedTitle: string; error?: never } | Response> {
   try {
     const user = await allowedUser();
-    if (!user) return redirect('/auth/login');
+    if (!user) return redirectDocument('/auth/login');
     if (!recipeIdPattern.test(id)) return { error: 'This recipe isn’t available.' };
     if (typeof value !== 'string' || !value.trim()) return { error: 'Enter a recipe title.' };
     const title = value.trim();
@@ -56,7 +56,7 @@ export async function renameRecipe(id: string, value: unknown): Promise<{ error:
 export async function deleteRecipe(id: string): Promise<{ error: string } | Response> {
   try {
     const user = await allowedUser();
-    if (!user) return redirect('/auth/login');
+    if (!user) return redirectDocument('/auth/login');
     if (!recipeIdPattern.test(id)) return { error: 'This recipe isn’t available.' };
 
     const { data, error } = await supabase
@@ -68,7 +68,7 @@ export async function deleteRecipe(id: string): Promise<{ error: string } | Resp
       .maybeSingle();
     if (error) return { error: 'Could not delete this recipe. Please try again.' };
     if (!data) return { error: 'This recipe isn’t available. It may already have been deleted.' };
-    return redirect('/');
+    return redirectDocument('/');
   } catch (error) {
     return { error: errorMessage(error) };
   }
@@ -77,7 +77,7 @@ export async function deleteRecipe(id: string): Promise<{ error: string } | Resp
 export async function loadRecipes() {
   try {
     const user = await allowedUser();
-    if (!user) return redirect('/auth/login');
+    if (!user) return redirectDocument('/auth/login');
 
     const { data, error } = await supabase
       .from('recipes')

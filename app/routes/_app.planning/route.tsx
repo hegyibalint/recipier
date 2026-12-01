@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigation, useRevalidator, useSubmit, type ShouldRevalidateFunctionArgs } from 'react-router';
+import { Link, useNavigation, useRevalidator, useSubmit, type ShouldRevalidateFunctionArgs, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
 import { Button } from '../../components/button';
 import { Stepper } from '../../components/stepper';
 import { calendarDate, calendarWeek, localDate, shiftDate } from '../../lib/planning/calendar';
@@ -8,16 +8,10 @@ import { deleteMealtime, reorderMealtimes, saveMealtime, type MealtimeWithUsage 
 import { MealtimeEditor } from './mealtime-controls';
 import { WeekCalendar } from './week-calendar';
 import controls from './mealtime-controls.module.css';
-import type { Route } from './+types/route';
+import type { PageProps } from '../../lib/page-data';
 import styles from './styles.module.css';
 
-export const handle = { contentWidth: 'wide' };
-
-export function meta() {
-  return [{ title: 'Planning · Recipier' }];
-}
-
-export async function clientLoader({ request }: Route.ClientLoaderArgs) {
+export async function clientLoader({ request }: Pick<LoaderFunctionArgs, 'request'>) {
   const today = localDate();
   const week = calendarWeek(new URL(request.url).searchParams.get('week'), today);
   const result = await loadPlanning({ from: week.start, to: shiftDate(week.start, 7) });
@@ -25,7 +19,7 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   return { ...result, week, today };
 }
 
-export async function clientAction({ request }: Route.ClientActionArgs) {
+export async function clientAction({ request }: Pick<ActionFunctionArgs, 'request'>) {
   if (request.method !== 'POST') return { error: 'Unknown action.' };
   const form = await request.formData();
   const intent = form.get('intent');
@@ -55,7 +49,7 @@ export function HydrateFallback() {
 
 const weekLabel = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 
-export default function Planning({ loaderData, actionData }: Route.ComponentProps) {
+export default function Planning({ loaderData, actionData }: PageProps<typeof clientLoader, typeof clientAction>) {
   const revalidator = useRevalidator();
   const navigation = useNavigation();
   const submit = useSubmit();
@@ -88,7 +82,7 @@ export default function Planning({ loaderData, actionData }: Route.ComponentProp
           </>}
           <Link to="/planning">Go to current week</Link>
           <span aria-hidden="true">/</span>
-          <Link to={`/shopping-list?from=${week.start}&through=${week.days[6]}`}>Shopping list</Link>
+          <a href={`/shopping-list?from=${week.start}&through=${week.days[6]}`}>Shopping list</a>
         </nav>
       </header>
       <div className={styles.toolbar}>

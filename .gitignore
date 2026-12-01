@@ -2,8 +2,7 @@
 /node_modules/
 /.cache/
 # Tool-managed paths (not configurable)
-/.react-router/
-/.wrangler/
+.wrangler/
 /supabase/.temp/
 /supabase/.branches/
 # Local agent settings and credentials

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';
-import { RouterContextProvider, type LoaderFunctionArgs } from 'react-router';
+import type { ApiRequest } from '../../app/lib/api.server.ts';
 import { vi } from 'vitest';
 import type { Recipe } from '../../app/lib/recipes/schema.ts';
 
@@ -48,7 +48,7 @@ type RequestOptions = {
   method?: string; payload?: unknown; body?: BodyInit; auth?: string | null;
   query?: string; params?: Record<string, string>; headers?: HeadersInit;
 };
-type Handler = (args: LoaderFunctionArgs) => Promise<Response>;
+type Handler = (args: ApiRequest) => Promise<Response>;
 
 // Exercise actual handlers, JWT verification, and services. Only configuration
 // and external HTTP are replaced; these are not local-Supabase E2E tests.
@@ -79,7 +79,7 @@ export function api(
       const request = new Request('https://recipes.example/api/test' + query, {
         method, headers: requestHeaders, body: body ?? (payload === undefined ? undefined : JSON.stringify(payload)),
       });
-      return handler({ request, url: new URL(request.url), pattern: '/api/test', params, context: new RouterContextProvider() });
+      return handler({ request, params });
     },
   };
 }

@@ -6,20 +6,20 @@ and OAuth hook. Do not apply this baseline over an existing Recipier database
 without a separately reviewed migration plan.
 
 For local development, use [the local setup](local-development.md). To run just
-the database tests, start Docker and run:
+the database tests, install the project dependencies, start Docker, and run:
 
 ```sh
-npx supabase db start
-npx supabase test db
+pnpm exec supabase db start
+pnpm exec supabase test db
 ```
 
 For a fresh hosted project, install the project dependencies, authenticate the
 Supabase CLI, and link the project you intend to use:
 
 ```sh
-npx supabase link --project-ref <your-project-ref>
-npx supabase db push --linked --dry-run
-npx supabase db push --linked
+pnpm exec supabase link --project-ref <your-project-ref>
+pnpm exec supabase db push --linked --dry-run
+pnpm exec supabase db push --linked
 ```
 
 Review the dry run before applying it. Create an application user in Supabase

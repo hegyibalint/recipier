@@ -1,12 +1,17 @@
 # Deploy the Worker with GitHub Actions
 
 Every push to `main` triggers **Deploy Worker**. It verifies the pushed commit
-with application type checks, tests, and a build, plus migrations and tests
-against a fresh local database. Both jobs must pass before the production job
+with application type checks, tests, a build, and local HTTP smoke checks, plus
+migrations and tests against a fresh local database. Both jobs must pass before the production job
 can start. That job builds with production settings, dry-runs the Cloudflare
-package, deploys it, and smoke-tests the web app and MCP discovery. Pull requests
+package, deploys it, and smoke-tests the static pages, API, and MCP discovery. Pull requests
 run the same checks without deploying. You can also run **Deploy Worker**
 manually from `main`.
+
+Vite writes the static pages to `.cache/build/client` and the API Worker to
+`.cache/build/server`. Wrangler deploys both together. The asset rewrites in
+`app/public/_redirects` serve dedicated documents for recipe and meal-slot URLs;
+API and MCP paths go to `app/worker.ts` instead.
 
 ## Configure the production environment
 

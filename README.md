@@ -19,12 +19,16 @@ list into practical buying instructions. Meal planning stays in the web app.
 
 ## Try it locally
 
-With Node.js 24+ and Docker or Podman running:
+With Node.js 24+ and Docker or Podman running, install with pnpm. If this checkout
+was previously installed with npm, remove the old `node_modules/` first.
 
 ```sh
-npm ci
-npm run dev:local
+# If you don't already have pnpm:
+npm install --global pnpm@12.25.1
+pnpm install --frozen-lockfile
+pnpm run dev:local
 ```
+
 
 Open <http://127.0.0.1:5174> to try the app with sample recipes. No hosted
 account is needed. The local setup does not connect to ChatGPT. See the
@@ -32,13 +36,14 @@ account is needed. The local setup does not connect to ChatGPT. See the
 
 ## Host your own instance
 
-Recipier uses **Supabase** for sign-in and storage and a **Cloudflare Worker**
-for the web app and MCP endpoint.
+Recipier uses **Supabase** for sign-in and storage. **Cloudflare** serves the
+Vite-built HTML and JavaScript for each page and runs a Worker for the HTTP API
+and MCP endpoint on the same origin.
 
 1. Set up a Supabase project and an app account, then apply the
    [database migrations](specs/database.md).
 2. Fill in your project settings using [`.env.example`](.env.example) and deploy
-   the Worker with `npm run deploy` or the [GitHub deployment workflow](specs/deployment.md).
+   the Worker with `pnpm run deploy` or the [GitHub deployment workflow](specs/deployment.md).
 3. To connect ChatGPT, configure Supabase OAuth with `/auth/connect` as the
    authorization path. Follow the
    [MCP setup guide](specs/mcp.md#self-hosted-mcp-setup) to

@@ -1,4 +1,4 @@
-import { Form, Link } from 'react-router';
+import { Form } from 'react-router';
 import { SearchIcon } from '../../components/search-icon';
 import type { RecipeChoice } from '../../lib/recipes/choices.client';
 import styles from './styles.module.css';
@@ -20,7 +20,7 @@ export function RecipePicker({ recipes, mealName, query, onQueryChange, busy, ad
   return (
     <section aria-labelledby="choose-heading">
       <h2 className={styles.sectionTitle} id="choose-heading">Add a recipe</h2>
-      {recipes.length === 0 ? <p>No recipes yet. <Link to="/">Go to recipes</Link></p> : (
+      {recipes.length === 0 ? <p>No recipes yet. <a href="/">Go to recipes</a></p> : (
         <>
           <label className={styles.search}>
             <SearchIcon />
@@ -34,7 +34,7 @@ export function RecipePicker({ recipes, mealName, query, onQueryChange, busy, ad
                 <Form method="post" replace preventScrollReset className={styles.choice}>
                   <input type="hidden" name="intent" value="add" />
                   <div className={styles.recipe}>
-                    <h3><Link to={`/recipes/${recipe.id}`}>{recipe.title}</Link></h3>
+                    <h3><a href={`/recipes/${recipe.id}`}>{recipe.title}</a></h3>
                     <p>{recipe.subtitle}</p>
                   </div>
                   <button name="recipe_id" value={recipe.id} disabled={busy}

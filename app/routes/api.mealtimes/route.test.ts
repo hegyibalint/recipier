@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { api, assertOwner, owner, id, meal, page, token } from '../../../tests/support/api.ts';
-import { loader } from './route.ts';
+import { handle as loader } from './route.ts';
 
 test('mealtime list follows all pages and forwards the verified session and owner filter', async () => {
   const session = token();

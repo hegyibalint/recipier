@@ -5,7 +5,6 @@ import { navigation, renderWithRouter } from '../../../tests/support/router';
 import { addEntry, loadEntries, removeEntry } from '../../lib/planning/entries.client';
 import { loadPlanning } from '../../lib/planning/overview.client';
 import MealSlot, { clientAction, clientLoader, HydrateFallback } from './route';
-import type { Route } from './+types/route';
 
 vi.mock('../../lib/planning/overview.client', () => ({ loadPlanning: vi.fn() }));
 vi.mock('../../lib/planning/entries.client', () => ({ addEntry: vi.fn(), removeEntry: vi.fn(), loadEntries: vi.fn() }));
@@ -18,15 +17,15 @@ const recipe = { id: recipeId, title: 'Garlic soup', subtitle: 'A comforting bow
 const entry = { id: entryId, date: params.date, mealtime_id: mealId, recipe_id: recipeId, multiplier: 1, created_at: '' };
 const data = { date: params.date, meal, entries: [], recipes: [recipe], error: undefined, notFound: false };
 function render(loaderData: unknown = data, actionData?: unknown) {
-  return renderWithRouter(createElement(MealSlot, { loaderData, actionData } as Route.ComponentProps), `/planning/${params.date}/${mealId}`);
+  return renderWithRouter(createElement(MealSlot, { loaderData, actionData } as Parameters<typeof MealSlot>[0]), `/planning/${params.date}/${mealId}`);
 }
 function load(routeParams: unknown = params) {
-  return clientLoader({ params: routeParams } as Route.ClientLoaderArgs);
+  return clientLoader({ params: routeParams } as Parameters<typeof clientLoader>[0]);
 }
 function action(form: Record<string, string>, method = 'POST', routeParams: unknown = params) {
   return clientAction({ params: routeParams, request: new Request('http://localhost/planning/slot', {
     method, body: new URLSearchParams(form),
-  }) } as Route.ClientActionArgs);
+  }) } as Parameters<typeof clientAction>[0]);
 }
 
 test('slot loader validates deep links and loads only the selected date and meal', async () => {

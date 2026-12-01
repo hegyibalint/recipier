@@ -1,4 +1,3 @@
-import { Link } from 'react-router';
 import type { PlanEntry } from '../../lib/planning/entries.client';
 import type { Mealtime } from '../../lib/planning/mealtimes.client';
 import styles from './plan-slot.module.css';
@@ -11,7 +10,7 @@ export function PlanSlot({ day, meal, entries, recipeNames }: {
 }) {
   const titles = entries.map(entry => recipeNames.get(entry.recipe_id) ?? 'Recipe unavailable');
   return (
-    <Link className={styles.slot} to={`/planning/${day}/${meal.id}`}
+    <a className={styles.slot} href={`/planning/${day}/${meal.id}`}
       data-empty={entries.length === 0}
       aria-label={`${meal.name}, ${day}: ${titles.join(', ') || 'Add recipe'}`}>
       {entries.length ? (
@@ -28,6 +27,6 @@ export function PlanSlot({ day, meal, entries, recipeNames }: {
           <span className={styles.addLabel}>+ Add recipe</span>
         </span>
       )}
-    </Link>
+    </a>
   );
 }
