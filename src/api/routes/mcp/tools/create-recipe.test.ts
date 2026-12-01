@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { test } from 'vitest';
 import { config, resource, frontend, mockMcp, token, rpc, readRpc } from '../../../test-support/mcp.ts';
-import { example } from '../../../../tools/test-support/recipe-example.ts';
+import { example } from '../../../../../tests/fixtures/recipe-example.ts';
 import { recipeJsonSchema } from '../../../../common/recipes/schema.ts';
 
 test('tool listing exposes recipe creation with write annotations alongside recipe listing', async () => {

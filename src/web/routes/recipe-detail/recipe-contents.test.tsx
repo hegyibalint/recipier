@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { test } from 'vitest';
-import { document } from '../test-support/recipes.ts';
+import { document } from '../../lib/test-support/recipes.ts';
 import { RecipeContents } from './recipe-contents.tsx';
 
 test('ingredient totals combine matching units and keep different units separated in full and preview views', () => {

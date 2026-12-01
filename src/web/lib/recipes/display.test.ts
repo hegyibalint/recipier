@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { renderStep } from './display.ts';
-import { example } from '../../../tools/test-support/recipe-example.ts';
+import { example } from '../../../../tests/fixtures/recipe-example.ts';
 
 test('recipe display resolves ingredient and component names with optional quantities', () => {
   assert.equal(renderStep('Beat ${i:butter:250:g} and ${i:powdered-sugar:300:g}.', example),

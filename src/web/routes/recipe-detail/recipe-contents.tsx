@@ -1,5 +1,5 @@
-import type { Recipe } from '../../common/recipes/schema';
-import { ingredientQuantities, stepParts } from '../lib/recipes/display';
+import type { Recipe } from '../../../common/recipes/schema';
+import { ingredientQuantities, stepParts } from '../../lib/recipes/display';
 import styles from './recipe-contents.module.css';
 
 type RecipeContentsProps = {

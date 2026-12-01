@@ -1,4 +1,3 @@
-import { calendarWeek, localDate } from '../web/lib/planning/calendar.ts';
 import type { Recipe } from '../common/recipes/schema.ts';
 
 // Deliberately public credentials for the disposable local stack only.
@@ -169,25 +168,31 @@ export const localMealtimes = [
 ];
 
 export function localPlan(now = new Date()) {
-  const { days } = calendarWeek(null, localDate(now));
+  // Saturday and Sunday of the current Monday-based week, using local calendar dates.
+  const monday = now.getDate() - ((now.getDay() + 6) % 7);
+  const weekend = [5, 6].map(day => {
+    const date = new Date(now.getFullYear(), now.getMonth(), monday + day, 12);
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+      .map(value => String(value).padStart(2, '0')).join('-');
+  });
   const meals = [
-    { recipe: 'Pancakes', day: 5, mealtime: 0 },
-    { recipe: 'Chilled tofu', day: 5, mealtime: 1 },
-    { recipe: 'Crispy tofu', day: 6, mealtime: 1 },
-    { recipe: 'Lemon pasta', day: 6, mealtime: 1 },
-    { recipe: 'Mapo tofu', day: 5, mealtime: 1 },
-    { recipe: 'Home-style tofu', day: 6, mealtime: 1 },
+    { recipe: 'Pancakes', day: 0, mealtime: 0 },
+    { recipe: 'Chilled tofu', day: 0, mealtime: 1 },
+    { recipe: 'Crispy tofu', day: 1, mealtime: 1 },
+    { recipe: 'Lemon pasta', day: 1, mealtime: 1 },
+    { recipe: 'Mapo tofu', day: 0, mealtime: 1 },
+    { recipe: 'Home-style tofu', day: 1, mealtime: 1 },
   ];
   const entries = meals.map(({ recipe, day, mealtime }, index) => {
     const recipeIndex = localRecipes.findIndex(item => item.title === recipe);
     if (recipeIndex === -1) throw new Error(`Missing local fixture: ${recipe}`);
     return {
       id: `93000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
-      date: days[day],
+      date: weekend[day],
       mealtime_id: localMealtimes[mealtime].id,
       recipe_id: localRecipeId(recipeIndex),
       multiplier: 1,
     };
   });
-  return { from: days[5], through: days[6], entries };
+  return { from: weekend[0], through: weekend[1], entries };
 }

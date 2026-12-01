@@ -1,17 +1,20 @@
 # Deploy the Worker with GitHub Actions
 
-Every push to `main` triggers **Deploy Worker**. It verifies the pushed commit
-with application type checks, tests, a build, and local HTTP smoke checks, plus
-migrations and tests against a fresh local database. Both jobs must pass before the production job
-can start. That job builds with production settings, dry-runs the Cloudflare
-package, deploys it, and smoke-tests the static pages, API, and MCP discovery. Pull requests
-run the same checks without deploying. You can also run **Deploy Worker**
-manually from `main`.
+Pull requests and pushes to `main` run `pnpm build` and then `pnpm test` with
+public test settings. `pnpm test` runs type checks, Vitest, and HTTP smoke tests
+against the build. A separate job applies migrations and tests a fresh local
+database. Both jobs must pass before **Deploy Worker** can publish from `main`.
+The deployment job rebuilds with production settings, dry-runs the bundle, deploys,
+and smoke-tests the live app. You can also run it manually from `main`.
+
+To run the application checks locally, use `pnpm build` then `pnpm test` with
+`.env` or exported settings from [`.env.example`](../.env.example). For Vitest
+alone, run `pnpm test:unit` without building.
 
 Vite writes the static pages to `.cache/build/client` and the API Worker to
 `.cache/build/server`. Wrangler deploys both together. The asset rewrites in
-`src/web/public/_redirects` serve dedicated documents for recipe and meal-slot URLs;
-API and MCP paths go to `src/api/worker.ts` instead. `src/api/wrangler.jsonc` is the
+`src/web/public/_redirects` map public page URLs to the documents built from
+`src/web/routes/`. API and MCP paths go to `src/api/worker.ts` instead. `src/api/wrangler.jsonc` is the
 source configuration. From the repository root, `pnpm run deploy` builds and
 publishes both together. To verify the bundle without publishing, run
 `pnpm run deploy --dry-run`.

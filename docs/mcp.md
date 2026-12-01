@@ -20,7 +20,7 @@ origin in production. Set it in `.env` or the shell before building:
 
 ```sh
 # Replace the example origin with your configured public HTTPS origin.
-MCP_RESOURCE_URL=https://recipier.example/mcp pnpm -C src/web dev
+MCP_RESOURCE_URL=https://recipier.example/mcp pnpm -C src/web serve
 ```
 
 The local server can exercise discovery and HTTP handling using that canonical

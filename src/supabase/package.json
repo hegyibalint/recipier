@@ -2,9 +2,13 @@
   "name": "@recipier/supabase",
   "private": true,
   "scripts": {
-    "cli": "supabase --workdir .."
+    "cli": "supabase --workdir ..",
+    "local": "node local-cli.mjs",
+    "dev": "pnpm run local start -x studio,imgproxy,mailpit,realtime,storage-api,edge-runtime,logflare,vector,supavisor && pnpm run local migration up --local && node seed-local.mjs"
   },
   "devDependencies": {
+    "@recipier/common": "workspace:*",
+    "@supabase/supabase-js": "catalog:",
     "supabase": "2.122.0"
   }
 }

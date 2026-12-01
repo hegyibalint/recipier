@@ -1,7 +1,6 @@
 {
   "include": [
-    "src/**/*.ts",
-    "src/**/*.tsx",
+    "tests/**/*.ts",
     "vitest.config.ts"
   ],
   "compilerOptions": {

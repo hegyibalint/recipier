@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useNavigation, useRevalidator, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
 import { ConfirmDelete } from '../../components/confirm-delete';
 import { Stepper } from '../../components/stepper';
-import { RecipeContents } from '../../components/recipe-contents';
+import { RecipeContents } from './recipe-contents';
 import { EditableTitle } from './editable-title';
 import { deleteRecipe, loadRecipe, renameRecipe } from '../../lib/recipes/store.client';
 import type { PageProps } from '../../lib/page-data';

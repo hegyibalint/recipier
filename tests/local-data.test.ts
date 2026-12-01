@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { ingredientsForRecipe } from '../api/lib/planning/recipe-ingredients.ts';
-import { parseRecipe } from '../api/lib/recipes/validate.ts';
-import { createEntrySchema, createMealtimeSchema, idSchema } from '../common/planning/schema.ts';
-import { shoppingListWithContributions, summarizeShoppingList } from '../common/planning/shopping-list.ts';
-import { localUser, localRecipes, localRecipeId, localMealtimes, localPlan } from './local-data.ts';
+import { ingredientsForRecipe } from '../src/api/lib/planning/recipe-ingredients.ts';
+import { parseRecipe } from '../src/api/lib/recipes/validate.ts';
+import { createEntrySchema, createMealtimeSchema, idSchema } from '../src/common/planning/schema.ts';
+import { shoppingListWithContributions, summarizeShoppingList } from '../src/common/planning/shopping-list.ts';
+import { localUser, localRecipes, localRecipeId, localMealtimes, localPlan } from '../src/supabase/local-data.ts';
 
 describe('local development fixtures', () => {
   it('uses valid, unique IDs for the local user, recipes, and mealtimes', () => {

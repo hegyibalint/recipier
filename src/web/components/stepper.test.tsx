@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { renderWithRouter } from '../test-support/router';
+import { renderWithRouter } from '../lib/test-support/router';
 import { Stepper } from './stepper';
 
 const previous = { label: 'Decrease servings', icon: '−' };

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { test, vi } from 'vitest';
-import { navigation, renderWithRouter } from '../../test-support/router';
+import { navigation, renderWithRouter } from '../../lib/test-support/router';
 import { addEntry, loadEntries, removeEntry } from '../../lib/planning/entries.client';
 import { loadPlanning } from '../../lib/planning/overview.client';
 import MealSlot, { clientAction, clientLoader, HydrateFallback } from './route';

@@ -1,6 +1,6 @@
 import { redirectDocument, useActionData, type ActionFunctionArgs, type RouteObject } from 'react-router';
 import { errorMessage, signOut } from '../../lib/auth/session.client';
-import styles from '../../root.module.css';
+import styles from '../../components/page-layout.module.css';
 
 export async function clientAction({ request }: Pick<ActionFunctionArgs, 'request'>) {
   if (request.method !== 'POST') return { error: 'Unknown action.' };

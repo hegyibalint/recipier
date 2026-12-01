@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { User } from '@supabase/supabase-js';
 import { test, vi } from 'vitest';
-import { document, id, row } from '../../test-support/recipes.ts';
+import { document, id, row } from '../test-support/recipes.ts';
 import { allowedUser } from '../auth/session.client.ts';
 import { supabase } from '../auth/supabase.client.ts';
 import { loadRecipe, deleteRecipe, renameRecipe } from './store.client.ts';

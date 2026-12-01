@@ -3,7 +3,7 @@ import { test } from 'vitest';
 import { userDatabase } from '../auth/database.server.ts';
 import { recipeService } from './service.server.ts';
 import { RecipeValidationError } from './validate.ts';
-import { example } from '../../../tools/test-support/recipe-example.ts';
+import { example } from '../../../../tests/fixtures/recipe-example.ts';
 
 const config = { supabaseUrl: 'https://recipes-test.supabase.co', publishableKey: 'sb_publishable_test' };
 const row = { id: '143e33aa-dcb8-489b-b7b4-d7f1fc21ae3f', created_at: '2026-10-31T23:00:00Z' };

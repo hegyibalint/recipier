@@ -1,5 +1,5 @@
-import type { RecipeRow } from '../lib/recipes/store.client.ts';
-import type { Recipe } from '../../common/recipes/schema.ts';
+import type { RecipeRow } from '../recipes/store.client.ts';
+import type { Recipe } from '../../../common/recipes/schema.ts';
 
 export const id = '12345678-1234-4234-8234-123456789abc';
 export const document: Recipe = {

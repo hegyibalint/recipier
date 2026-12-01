@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test, vi } from 'vitest';
-import { renderWithRouter } from '../test-support/router';
+import { renderWithRouter } from '../lib/test-support/router';
 import { ConfirmDelete } from './confirm-delete';
 
 const state = vi.hoisted(() => ({ open: false, setOpen: vi.fn(), nextId: 0 }));

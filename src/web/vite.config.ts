@@ -3,65 +3,88 @@ import { fileURLToPath } from 'node:url';
 import { cloudflare } from '@cloudflare/vite-plugin';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
+// Dev runs from src/web, but .env and build output belong at the repo root.
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
-export default defineConfig(({ mode, command }) => {
-  const env = loadEnv(mode, repoRoot, '');
-  const project = new URL(env.SUPABASE_URL || '');
-  const localDevelopment = command === 'serve' && mode === 'sandbox';
-  if (localDevelopment) {
-    if (env.SUPABASE_URL !== 'http://127.0.0.1:54321') {
-      throw new Error('Local development must use http://127.0.0.1:54321. From the repo root, run pnpm -C src/tools dev.');
-    }
-  } else if (project.protocol !== 'https:' || project.origin !== env.SUPABASE_URL) {
-    throw new Error('SUPABASE_URL must be an HTTPS project origin.');
+export default defineConfig(({ mode, command, isPreview }) => {
+  const {
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY,
+    DEMO_USER_ID = '',
+    MCP_CLIENT_ID = '',
+    MCP_RESOURCE_URL = '',
+  } = loadEnv(mode, repoRoot, '');
+
+  // Only the dev server can use the local Supabase CLI's HTTP endpoint.
+  const project = URL.parse(SUPABASE_URL ?? '');
+  const local = command === 'serve' && !isPreview && SUPABASE_URL === 'http://127.0.0.1:54321';
+  if (!project || (!local && (project.protocol !== 'https:' || project.origin !== SUPABASE_URL))) {
+    throw new Error('SUPABASE_URL must be an HTTPS project origin (or http://127.0.0.1:54321 for local dev).');
   }
-  if (!env.SUPABASE_PUBLISHABLE_KEY?.startsWith('sb_publishable_')) {
-    throw new Error('Set a modern SUPABASE_PUBLISHABLE_KEY in .env. Never use a secret/service-role key.');
+  if (!SUPABASE_PUBLISHABLE_KEY?.startsWith('sb_publishable_')) {
+    throw new Error('Set SUPABASE_PUBLISHABLE_KEY to an sb_publishable_ key, never a secret or service-role key.');
   }
 
-  if (env.MCP_RESOURCE_URL) {
-    const resource = new URL(env.MCP_RESOURCE_URL);
-    if (resource.protocol !== 'https:' || env.MCP_RESOURCE_URL !== resource.origin + '/mcp') {
-      throw new Error('MCP_RESOURCE_URL must be an HTTPS application URL ending in /mcp.');
-    }
-  }
-
-  // Expose exactly these public values, not every variable sharing their prefixes.
-  const publicSettings = ['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'DEMO_USER_ID', 'MCP_CLIENT_ID'];
+  const webRoot = resolve(repoRoot, 'src/web');
+  const publicSettings = { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, DEMO_USER_ID, MCP_CLIENT_ID };
   return {
-    root: resolve(repoRoot, 'src/web'),
+    root: webRoot,
     cacheDir: resolve(repoRoot, '.cache/vite'),
     build: { outDir: resolve(repoRoot, '.cache/build'), emptyOutDir: true },
-    input: [
-      'index.html', 'planning.html', 'shopping-list.html',
-      'templates/recipe.html', 'templates/meal-slot.html',
-      'auth/login.html', 'auth/connect.html', 'auth/logout.html',
-    ],
     oxc: { jsx: { runtime: 'automatic' } },
+
     // Let API handlers own preflight; Vite otherwise answers OPTIONS first.
     server: { cors: false },
     preview: { cors: false },
-    plugins: [cloudflare({
-      configPath: resolve(repoRoot, 'src/api/wrangler.jsonc'),
-      viteEnvironment: { name: 'server' },
-      persistState: false,
-      experimental: { headersAndRedirectsDevModeSupport: true },
-    }), staticHeaders(project.origin)],
+
+    // Run the Worker on the same origin as the pages, including in dev.
+    plugins: [
+      cloudflare({
+        configPath: resolve(repoRoot, 'src/api/wrangler.jsonc'),
+        viteEnvironment: { name: 'server' },
+        persistState: false,
+        // Use the deployed _redirects in dev too, so recipe and meal-slot URLs work.
+        experimental: { headersAndRedirectsDevModeSupport: true },
+      }),
+      staticHeaders(project.origin),
+    ],
+
+    // Only the explicit public settings are bundled into the browser.
     envPrefix: [],
-    define: {
-      ...Object.fromEntries(publicSettings.map(name => [
-        `import.meta.env.${name}`, JSON.stringify(env[name] ?? ''),
-      ])),
-      // Only the exact local sandbox dev server can expose disposable login credentials.
-      'import.meta.env.LOCAL_DEV_LOGIN': JSON.stringify(localDevelopment ? env.LOCAL_DEV_LOGIN ?? '' : ''),
-    },
+    define: Object.fromEntries(
+      Object.entries(publicSettings).map(([name, value]) => [
+        `import.meta.env.${name}`,
+        JSON.stringify(value),
+      ]),
+    ),
     environments: {
-      server: { define: { 'import.meta.env.MCP_RESOURCE_URL': JSON.stringify(env.MCP_RESOURCE_URL ?? '') } },
+      client: {
+        build: {
+          rolldownOptions: {
+            // _redirects maps public URLs to these documents. The Worker has its own entry.
+            input: [
+              'routes/recipes/page.html',
+              'routes/planning/page.html',
+              'routes/shopping-list/page.html',
+              'routes/recipe-detail/page.html',
+              'routes/meal-slot/page.html',
+              'routes/login/page.html',
+              'routes/connect/page.html',
+              'routes/logout/page.html',
+            ].map(file => resolve(webRoot, file)),
+          },
+        },
+      },
+      // The Worker needs the canonical MCP audience for discovery and token checks.
+      server: {
+        define: { 'import.meta.env.MCP_RESOURCE_URL': JSON.stringify(MCP_RESOURCE_URL) },
+      },
     },
   };
 });
 
+// Cloudflare applies _headers to static files even when the Worker doesn't run.
+// Generate it at build time so the CSP allows only the configured Supabase origin.
 function staticHeaders(supabaseOrigin: string): Plugin {
   return {
     name: 'recipier-static-headers',
@@ -69,16 +92,26 @@ function staticHeaders(supabaseOrigin: string): Plugin {
     applyToEnvironment: environment => environment.name === 'client',
     generateBundle() {
       const csp = [
-        "default-src 'none'", "script-src 'self'", "style-src 'self'",
-        `connect-src 'self' ${supabaseOrigin}`, "base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'",
+        "default-src 'none'",
+        "script-src 'self'",
+        "style-src 'self'",
+        `connect-src 'self' ${supabaseOrigin}`,
+        "base-uri 'none'",
+        "frame-ancestors 'none'",
+        "form-action 'self'",
       ].join('; ');
-      this.emitFile({ type: 'asset', fileName: '_headers', source: [
-        '/*',
-        '  Referrer-Policy: no-referrer',
-        '  X-Content-Type-Options: nosniff',
-        `  Content-Security-Policy: ${csp}`,
-        '',
-      ].join('\n') });
+
+      this.emitFile({
+        type: 'asset',
+        fileName: '_headers',
+        source: [
+          '/*',
+          '  Referrer-Policy: no-referrer',
+          '  X-Content-Type-Options: nosniff',
+          `  Content-Security-Policy: ${csp}`,
+          '',
+        ].join('\n'),
+      });
     },
   };
 }

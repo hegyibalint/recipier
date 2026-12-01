@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { test, vi } from 'vitest';
-import { renderWithRouter } from '../../test-support/router.tsx';
-import { document, row } from '../../test-support/recipes.ts';
+import { renderWithRouter } from '../../lib/test-support/router.tsx';
+import { document, row } from '../../lib/test-support/recipes.ts';
 import type { RecipeRow } from '../../lib/recipes/store.client.ts';
 import Recipes from './route.tsx';
 

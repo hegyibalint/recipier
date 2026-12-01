@@ -35,10 +35,8 @@ jobs:
         with:
           cache: true
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run check
+      - run: pnpm build
       - run: pnpm test
-      - run: pnpm -C src/web build
-      - run: pnpm -C src/tools test:build
 
   database:
     name: Database

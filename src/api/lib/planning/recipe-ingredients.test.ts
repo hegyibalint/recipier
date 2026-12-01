@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type { Recipe } from '../../../common/recipes/schema.ts';
-import { example } from '../../../tools/test-support/recipe-example.ts';
+import { example } from '../../../../tests/fixtures/recipe-example.ts';
 import { ingredientsForRecipe } from './recipe-ingredients.ts';
 
 const recipe: Recipe = {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { afterEach, beforeEach, test, vi } from 'vitest';
-import { navigation, renderWithRouter } from '../../test-support/router';
+import { navigation, renderWithRouter } from '../../lib/test-support/router';
 import { planningRequest } from '../../lib/planning/api.client';
 import ShoppingList, { clientAction, clientLoader } from './route';
 import { ExtraIngredientEditor } from './extra-ingredient-editor';

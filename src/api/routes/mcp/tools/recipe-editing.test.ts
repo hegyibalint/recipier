@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { test } from 'vitest';
 import { config, resource, mockMcp, token, rpc, readRpc } from '../../../test-support/mcp.ts';
-import { example } from '../../../../tools/test-support/recipe-example.ts';
+import { example } from '../../../../../tests/fixtures/recipe-example.ts';
 
 const recipeId = '143e33aa-dcb8-489b-b7b4-d7f1fc21ae3f';
 

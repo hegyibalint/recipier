@@ -2,34 +2,23 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Local dev — auto-login",
+      "name": "Local dev with Supabase",
       "type": "node",
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["-C", "src/tools", "dev"],
+      "runtimeArgs": ["run", "dev"],
       "console": "integratedTerminal",
       "autoAttachChildProcesses": true,
       "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
     },
     {
-      "name": "Local dev — login page",
+      "name": "Dev server with .env",
       "type": "node",
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["-C", "src/tools", "dev:auth"],
-      "console": "integratedTerminal",
-      "autoAttachChildProcesses": true,
-      "skipFiles": ["<node_internals>/**", "**/node_modules/**"]
-    },
-    {
-      "name": "Dev server",
-      "type": "node",
-      "request": "launch",
-      "cwd": "${workspaceFolder}",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["-C", "src/web", "dev"],
+      "runtimeArgs": ["-C", "src/web", "run", "serve"],
       "console": "integratedTerminal",
       "autoAttachChildProcesses": true,
       "skipFiles": ["<node_internals>/**", "**/node_modules/**"]

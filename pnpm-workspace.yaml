@@ -8,6 +8,8 @@ catalog:
   zod: 4.6.7
 
 tasks:
+  dev:
+    dependsOn: [^dev]
   check:
     dependsOn: [^check]
 

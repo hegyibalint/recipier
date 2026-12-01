@@ -55,7 +55,7 @@ jobs:
           assert.ok(MCP_CLIENT_ID !== '00000000-0000-4000-8000-000000000002', 'Use the registered OAuth client, not the test fixture.');
           JS
       - name: Build the Worker with production settings
-        run: pnpm -C src/web build
+        run: pnpm build
       - name: Dry-run the built Worker
         run: pnpm -C src/api run deploy --dry-run
       - name: Deploy the built Worker
@@ -67,4 +67,4 @@ jobs:
           : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN in the production environment}"
           pnpm -C src/api run deploy --message "GitHub Actions ${GITHUB_SHA}"
       - name: Smoke-test static pages, the API, and MCP discovery
-        run: pnpm -C src/tools test:build "$FRONTEND_URL"
+        run: pnpm run test:build "$FRONTEND_URL"

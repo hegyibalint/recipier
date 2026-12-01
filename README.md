@@ -26,12 +26,12 @@ needed. If this checkout was previously installed with npm, remove the old
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm -C src/tools dev
+pnpm dev
 ```
 
-Open <http://127.0.0.1:5174> to try the app with sample recipes. No hosted
-account is needed. The local setup does not connect to ChatGPT. See the
-[local development guide](docs/local-development.md) for more options.
+Open <http://127.0.0.1:5174> and sign in with the disposable credentials printed
+in your terminal. No hosted account is needed. The local setup does not connect
+to ChatGPT. See the [local development guide](docs/local-development.md).
 
 ## Host your own instance
 
@@ -51,9 +51,9 @@ and MCP endpoint on the same origin.
 
 ## Find the code
 
-- [`src/web/`](src/web/) — static HTML entries and browser code. Each page keeps its view and tests in `routes/`.
+- [`src/web/`](src/web/) — pages in `routes/`, each with its HTML, JSX, styles, and tests. Shared UI lives in `components/` and shared browser logic in `lib/`.
 - [`src/api/`](src/api/) — Worker, HTTP routes, domain services, and MCP tools.
 - [`src/common/`](src/common/) — schemas, types, and pure helpers shared by the web and API.
 - [`src/supabase/`](src/supabase/) — database migrations, access policies, and SQL tests.
-- [`src/tools/`](src/tools/) — local development and build checks.
+- [`tests/`](tests/) — cross-project checks and shared test fixtures.
 - [`docs/`](docs/) — setup guides and specifications.

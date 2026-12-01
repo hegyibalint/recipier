@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { preview } from 'vite';
+import { loadEnv, preview } from 'vite';
 
+const repoRoot = fileURLToPath(new URL('..', import.meta.url));
+const { SUPABASE_URL, MCP_RESOURCE_URL, DEMO_USER_ID, MCP_CLIENT_ID } = loadEnv('production', repoRoot, '');
 const deployedOrigin = process.argv[2];
 const server = deployedOrigin ? null : await preview({
-  configFile: fileURLToPath(new URL('../web/vite.config.ts', import.meta.url)),
+  configFile: fileURLToPath(new URL('../src/web/vite.config.ts', import.meta.url)),
   preview: { host: '127.0.0.1', port: 0 },
 });
 try {
@@ -49,16 +51,24 @@ try {
   assert.equal((await request('/api/mealtimes')).status, 401);
   const metadataPath = '/.well-known/oauth-protected-resource/mcp';
   const discovery = await request(metadataPath);
-  assert.equal(discovery.status, 200);
-  const { SUPABASE_URL, MCP_RESOURCE_URL } = process.env;
-  const metadata = await discovery.json();
-  assert.equal(metadata.resource, MCP_RESOURCE_URL);
-  assert.deepEqual(metadata.authorization_servers, [`${SUPABASE_URL}/auth/v1`]);
+  if (MCP_RESOURCE_URL) {
+    assert.equal(discovery.status, 200);
+    const metadata = await discovery.json();
+    assert.equal(metadata.resource, MCP_RESOURCE_URL);
+    assert.deepEqual(metadata.authorization_servers, [`${SUPABASE_URL}/auth/v1`]);
+  } else {
+    assert.equal(discovery.status, 503);
+  }
+
   const mcp = await request('/mcp');
-  assert.equal(mcp.status, 401);
-  assert.equal(mcp.headers.get('WWW-Authenticate'),
-    `Bearer resource_metadata="${new URL(metadataPath, MCP_RESOURCE_URL).href}"`);
-  console.log('Static documents, API routing, and MCP discovery passed.');
+  if (MCP_RESOURCE_URL && DEMO_USER_ID && MCP_CLIENT_ID) {
+    assert.equal(mcp.status, 401);
+    assert.equal(mcp.headers.get('WWW-Authenticate'),
+      `Bearer resource_metadata="${new URL(metadataPath, MCP_RESOURCE_URL).href}"`);
+  } else {
+    assert.equal(mcp.status, 503);
+  }
+  console.log('Static documents, API routing, and MCP checks passed.');
 } finally {
   await server?.close();
 }

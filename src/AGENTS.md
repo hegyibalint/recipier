@@ -2,9 +2,9 @@
 
 ## Routing
 
-- List page HTML files explicitly in `web/vite.config.ts`. Each points at its own
-  `page.tsx` in `web/routes/`, next to its view, styles, and tests.
-- Use `web/public/_redirects` for static rewrites of parameterized page URLs.
+- Keep each page's HTML, JSX, styles, and tests in its folder under `web/routes/`.
+  List the HTML entries explicitly in `web/vite.config.ts`.
+- Use `web/public/_redirects` to map public URLs to the built page documents.
   Keep each page's client route consistent with its public URL.
 - Use ordinary `<a>` links between documents. React Router's client data router
   handles in-page forms and revalidation only; use `redirectDocument` to cross
@@ -22,11 +22,12 @@
 - Use the shared native `Dialog` for modal UI and `ConfirmDelete` for destructive
   confirmations, not browser `confirm()`. Keep browser route actions responsible for UI mutations.
 - Colocate unit, component, and mocked handler tests as `*.test.ts` / `*.test.tsx`.
-- Use Vitest (`pnpm test`, `pnpm run test:watch`), not a custom TS transpilation loader.
-- `pnpm run check` runs each TypeScript package's check in dependency order.
+- Use Vitest (`pnpm test:unit`, `pnpm test:watch`), not a custom TS transpilation loader.
+- After `pnpm build`, `pnpm test` runs type checks, Vitest, and HTTP smoke tests.
+  `pnpm run check` runs the TypeScript package checks in dependency order.
   Keep package-specific scripts and dependencies in their owning manifests.
-- Keep reusable fixtures and mocks in the owning area's `test-support/`.
-  Cross-app checks and fixtures belong in `tools/`.
+- Keep shared browser fixtures and mocks in `web/lib/test-support/` and backend
+  fixtures and mocks in `api/test-support/`. Cross-project checks and fixtures belong in root `tests/`.
 - Direct database/RLS tests stay in `supabase/tests/database/`.
 - Colocate MCP transport, discovery, authentication, and tools in `api/routes/mcp/`.
   Tools call shared domain services directly. Keep MCP bearer OAuth separate from
@@ -37,8 +38,8 @@
 
 ## Styling
 
-- Keep shared colors, borders, typography, and interaction tokens in `brand.css`.
-  `style.css` owns base HTML styles and a few shared visual treatments.
+- Keep shared colors, borders, typography, and interaction tokens in `web/components/brand.css`.
+  The adjacent `style.css` owns base HTML styles and a few shared visual treatments.
 - Put component and page styles in an adjacent `*.module.css`, imported by their owner.
 - Use native CSS nesting for states, descendants, and media queries; keep nesting shallow.
 - Consume `brand.css` tokens in modules rather than defining local palettes or border recipes.

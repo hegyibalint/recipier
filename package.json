@@ -11,10 +11,14 @@
     }
   },
   "scripts": {
-    "check": "pnpm -r run check",
-    "test": "vitest run",
+    "dev": "pnpm -r run dev",
+    "build": "pnpm -C src/web build",
+    "check": "pnpm -r run check && tsc --noEmit",
+    "test": "pnpm run check && pnpm run test:unit && pnpm run test:build",
+    "test:unit": "vitest run",
     "test:watch": "vitest",
-    "deploy": "pnpm -C src/web build && pnpm -C src/api run deploy"
+    "test:build": "node tests/smoke-build.mjs",
+    "deploy": "pnpm run build && pnpm -C src/api run deploy"
   },
   "devDependencies": {
     "@types/node": "^24",

@@ -6,7 +6,7 @@ export default defineConfig({
   test: {
     fsModuleCachePath: '.cache/vitest/modules',
     environment: 'node',
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['{src,tests}/**/*.test.{ts,tsx}'],
     restoreMocks: true,
     unstubGlobals: true,
     css: { modules: { classNameStrategy: 'non-scoped' } },

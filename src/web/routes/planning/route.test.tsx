@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import type { ShouldRevalidateFunctionArgs } from 'react-router';
 import { afterEach, test, vi } from 'vitest';
-import { navigation, renderWithRouter } from '../../test-support/router';
+import { navigation, renderWithRouter } from '../../lib/test-support/router';
 import { calendarWeek, localDate } from '../../lib/planning/calendar';
 import { loadPlanning } from '../../lib/planning/overview.client';
 import { deleteMealtime, reorderMealtimes, saveMealtime } from '../../lib/planning/mealtimes.client';
