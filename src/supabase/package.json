@@ -1,14 +1,16 @@
 {
   "name": "@recipier/supabase",
   "private": true,
+  "type": "module",
   "scripts": {
+    "check": "tsc --noEmit",
     "cli": "supabase --workdir ..",
-    "local": "node local-cli.mjs",
-    "dev": "pnpm run local start -x studio,imgproxy,mailpit,realtime,storage-api,edge-runtime,logflare,vector,supavisor && pnpm run local migration up --local && node seed-local.mjs"
+    "local": "node local-cli.ts",
+    "dev": "node local-dev.ts"
   },
   "devDependencies": {
     "@recipier/common": "workspace:*",
     "@supabase/supabase-js": "catalog:",
-    "supabase": "2.122.0"
+    "supabase": "3.5.0"
   }
 }

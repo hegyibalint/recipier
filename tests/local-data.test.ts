@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { ingredientsForRecipe } from '../src/api/lib/planning/recipe-ingredients.ts';
 import { parseRecipe } from '../src/api/lib/recipes/validate.ts';
-import { createEntrySchema, createMealtimeSchema, idSchema } from '../src/common/planning/schema.ts';
-import { shoppingListWithContributions, summarizeShoppingList } from '../src/common/planning/shopping-list.ts';
-import { localUser, localRecipes, localRecipeId, localMealtimes, localPlan } from '../src/supabase/local-data.ts';
+import { createEntrySchema, createMealtimeSchema, idSchema } from '@recipier/common/planning/schema';
+import { extraIngredientSchema } from '@recipier/common/planning/shopping-extras';
+import { shoppingListWithContributions, summarizeShoppingList } from '@recipier/common/planning/shopping-list';
+import { localUser, localRecipes, localRecipeId, localMealtimes, localShoppingExtras, localPlan } from '../src/supabase/local-data.ts';
 
 describe('local development fixtures', () => {
-  it('uses valid, unique IDs for the local user, recipes, and mealtimes', () => {
-    const ids = [localUser.id, ...localRecipes.map((_, index) => localRecipeId(index)), ...localMealtimes.map(mealtime => mealtime.id)];
+  it('uses valid, unique fixture IDs', () => {
+    const ids = [
+      localUser.id,
+      ...localRecipes.map((_, index) => localRecipeId(index)),
+      ...localMealtimes.map(mealtime => mealtime.id),
+      ...localShoppingExtras.map(extra => extra.id),
+    ];
     for (const id of ids) expect(idSchema.parse(id)).toBe(id);
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -63,6 +69,13 @@ describe('local development fixtures', () => {
       { quantities: [{ amount: 3, unit: 'tbsp' }] },
       { description: 'Chinese light soy sauce', quantities: [{ amount: 1, unit: 'tbsp' }] },
     ]);
+  });
+
+  it('contains valid shopping extras with measured, counted, and unspecified quantities', () => {
+    const extras = localShoppingExtras.map(extra => extraIngredientSchema.parse(extra));
+    expect(extras.some(extra => extra.quantities.some(quantity => quantity.unit !== null))).toBe(true);
+    expect(extras.some(extra => extra.quantities.some(quantity => quantity.unit === null))).toBe(true);
+    expect(extras.some(extra => extra.quantities.length === 0)).toBe(true);
   });
 
   it('contains valid mealtime windows', () => {

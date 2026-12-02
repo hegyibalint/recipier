@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import type { Recipe } from '../../../common/recipes/schema.ts';
+import type { Recipe } from '@recipier/common/recipes/schema';
 import { example } from '../../../../tests/fixtures/recipe-example.ts';
 import { ingredientsForRecipe } from './recipe-ingredients.ts';
 

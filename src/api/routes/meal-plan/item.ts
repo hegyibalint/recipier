@@ -1,5 +1,5 @@
 import { apiRoute, jsonBody, resourceId } from '../../lib/api.server.ts';
-import { updateEntrySchema } from '../../../common/planning/schema.ts';
+import { updateEntrySchema } from '@recipier/common/planning/schema';
 
 export const handle = apiRoute({
   PATCH: async ({ request, params, planning }) => Response.json(

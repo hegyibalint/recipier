@@ -1,5 +1,5 @@
 import { apiRoute, jsonBody } from '../../lib/api.server.ts';
-import { shoppingRangeSchema } from '../../../common/planning/schema.ts';
+import { shoppingRangeSchema } from '@recipier/common/planning/schema';
 
 export const handle = apiRoute({
   POST: async ({ request, planning }) => Response.json(

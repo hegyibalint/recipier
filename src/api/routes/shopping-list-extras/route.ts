@@ -1,5 +1,5 @@
 import { apiRoute, jsonBody } from '../../lib/api.server';
-import { extraIngredientIdSchema, newExtraIngredientSchema, updateExtraIngredientSchema } from '../../../common/planning/shopping-extras';
+import { extraIngredientIdSchema, newExtraIngredientSchema, updateExtraIngredientSchema } from '@recipier/common/planning/shopping-extras';
 
 export const handle = apiRoute({
   GET: async ({ planning }) => Response.json({ items: await planning.listShoppingExtras() }),

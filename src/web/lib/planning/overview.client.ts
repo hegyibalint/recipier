@@ -1,7 +1,7 @@
 import { loadRecipeChoices } from '../recipes/choices.client';
 import { loadEntries } from './entries.client';
 import { loadMealtimes } from './mealtimes.client';
-import type { DateRange } from '../../../common/planning/schema';
+import type { DateRange } from '@recipier/common/planning/schema';
 
 export async function loadPlanning(range: DateRange) {
   const [mealtimes, entries, recipes] = await Promise.all([

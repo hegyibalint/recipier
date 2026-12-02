@@ -17,7 +17,8 @@
 - Put shared browser or backend logic in `web/lib/` or `api/lib/`, respectively,
   grouped by domain. Don't import API implementation into the web or vice versa.
 - Use `common/` only for schemas, types, and pure helpers shared by the web and
-  API. It must not import either.
+  API. It must not import either. Import its declared `@recipier/common` subpaths
+  from other packages.
 - Keep shared React UI in `web/components/` and route-specific UI in its route folder.
 - Use the shared native `Dialog` for modal UI and `ConfirmDelete` for destructive
   confirmations, not browser `confirm()`. Keep browser route actions responsible for UI mutations.

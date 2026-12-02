@@ -1,6 +1,8 @@
 project_id = "recipier"
 
 [db]
+# Keep existing local volumes compatible across CLI upgrades.
+major_version = 17
 # Local development port; CI overrides it with SUPABASE_DB_PORT.
 port = 55432
 

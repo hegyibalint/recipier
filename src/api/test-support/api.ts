@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';
 import type { ApiRequest } from '../lib/api.server.ts';
 import { vi } from 'vitest';
-import type { Recipe } from '../../common/recipes/schema.ts';
+import type { Recipe } from '@recipier/common/recipes/schema';
 
 const settings = vi.hoisted(() => ({ current: {
   supabaseUrl: 'https://api-test.supabase.co',

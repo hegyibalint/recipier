@@ -8,6 +8,16 @@ export async function clientLoader({ request }: Pick<LoaderFunctionArgs, 'reques
   try {
     const next = destination(request.url);
     if (await allowedUser()) return redirectDocument(next);
+
+    const email = import.meta.env.LOCAL_LOGIN_EMAIL;
+    const password = import.meta.env.LOCAL_LOGIN_PASSWORD;
+    if (import.meta.env.DEV && email && password) {
+      const form = new FormData();
+      form.set('email', email);
+      form.set('password', password);
+      await signIn(form);
+      return redirectDocument(next);
+    }
     return {};
   } catch (error) {
     return { error: errorMessage(error) };

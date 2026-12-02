@@ -1,7 +1,7 @@
 import { userDatabase } from './auth/database.server.ts';
 import { z } from 'zod';
 import { planningService } from './planning/service.server.ts';
-import { dateRangeSchema, idSchema } from '../../common/planning/schema.ts';
+import { dateRangeSchema, idSchema } from '@recipier/common/planning/schema';
 import { ApiError } from './api-error.server.ts';
 import { apiConfig } from './config.server.ts';
 

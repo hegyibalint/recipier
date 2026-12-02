@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, IconButton } from '../../components/button';
 import { ConfirmDelete } from '../../components/confirm-delete';
 import { PencilIcon } from '../../components/pencil-icon';
-import type { ExtraIngredient } from '../../../common/planning/shopping-extras';
+import type { ExtraIngredient } from '@recipier/common/planning/shopping-extras';
 import type { ExtrasActionResult } from './extras.client';
 import { ExtraIngredientEditor } from './extra-ingredient-editor';
 import { Quantities } from './quantities';

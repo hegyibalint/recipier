@@ -1,8 +1,8 @@
 import type { McpServer } from 'mcp-lite';
 import { z } from 'zod';
-import { shoppingRangeSchema, type ShoppingRange } from '../../../../common/planning/schema.ts';
+import { shoppingRangeSchema, type ShoppingRange } from '@recipier/common/planning/schema';
 import type { planningService } from '../../../lib/planning/service.server.ts';
-import { shoppingTotalSchema, summarizeShoppingList } from '../../../../common/planning/shopping-list.ts';
+import { shoppingTotalSchema, summarizeShoppingList } from '@recipier/common/planning/shopping-list';
 
 export function registerShoppingList(server: McpServer, load: ReturnType<typeof planningService>['shoppingList']) {
   server.tool('get_shopping_list', {

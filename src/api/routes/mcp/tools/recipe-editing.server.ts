@@ -1,6 +1,6 @@
 import type { McpServer } from 'mcp-lite';
 import { z } from 'zod';
-import { recipeSchema } from '../../../../common/recipes/schema.ts';
+import { recipeSchema } from '@recipier/common/recipes/schema';
 import { recipeSnapshotSchema, recipeVersionSchema, type recipeService } from '../../../lib/recipes/service.server.ts';
 import { RecipeValidationError } from '../../../lib/recipes/validate.ts';
 

@@ -2,7 +2,7 @@ import type { McpServer } from 'mcp-lite';
 import { z } from 'zod';
 import { ApiError } from '../../../lib/api-error.server';
 import type { planningService } from '../../../lib/planning/service.server';
-import { extraIngredientIdSchema, extraIngredientSchema, newExtraIngredientSchema, type NewExtraIngredient } from '../../../../common/planning/shopping-extras';
+import { extraIngredientIdSchema, extraIngredientSchema, newExtraIngredientSchema, type NewExtraIngredient } from '@recipier/common/planning/shopping-extras';
 
 const _meta = { securitySchemes: [{ type: 'oauth2', scopes: [] }] };
 const error = z.string().optional();

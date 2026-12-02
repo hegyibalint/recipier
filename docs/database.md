@@ -20,8 +20,8 @@ Supabase CLI, and link the project you intend to use:
 
 ```sh
 pnpm -C src/supabase run cli link --project-ref <your-project-ref>
-pnpm -C src/supabase run cli db push --linked --dry-run
-pnpm -C src/supabase run cli db push --linked
+pnpm -C src/supabase run cli db push --remote --dry-run
+pnpm -C src/supabase run cli db push --remote
 ```
 
 Review the dry run before applying it. Create an application user in Supabase

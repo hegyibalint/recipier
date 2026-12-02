@@ -1,4 +1,5 @@
-import type { Recipe } from '../common/recipes/schema.ts';
+import type { ExtraIngredient } from '@recipier/common/planning/shopping-extras';
+import type { Recipe } from '@recipier/common/recipes/schema';
 
 // Deliberately public credentials for the disposable local stack only.
 export const localUser = {
@@ -165,6 +166,30 @@ export const localRecipeId = (index: number) => `91000000-0000-4000-8000-${Strin
 export const localMealtimes = [
   { id: '92000000-0000-4000-8000-000000000001', name: 'Breakfast' },
   { id: '92000000-0000-4000-8000-000000000002', name: 'Dinner' },
+];
+
+export const localShoppingExtras: ExtraIngredient[] = [
+  {
+    id: '94000000-0000-4000-8000-000000000001',
+    name: 'Sparkling water',
+    original_name: null,
+    description: 'For the weekend',
+    quantities: [{ amount: 2, unit: 'bottles' }],
+  },
+  {
+    id: '94000000-0000-4000-8000-000000000002',
+    name: 'Mandarins',
+    original_name: null,
+    description: null,
+    quantities: [{ amount: 6, unit: null }],
+  },
+  {
+    id: '94000000-0000-4000-8000-000000000003',
+    name: 'Roasted seaweed',
+    original_name: '焼き海苔',
+    description: 'Snack packs',
+    quantities: [],
+  },
 ];
 
 export function localPlan(now = new Date()) {

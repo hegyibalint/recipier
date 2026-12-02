@@ -1,6 +1,6 @@
-import type { ShoppingItem } from '../../../common/planning/shopping-list.ts';
-import type { Recipe } from '../../../common/recipes/schema.ts';
-import { parseTemplate } from '../../../common/recipes/template.ts';
+import type { ShoppingItem } from '@recipier/common/planning/shopping-list';
+import type { Recipe } from '@recipier/common/recipes/schema';
+import { parseTemplate } from '@recipier/common/recipes/template';
 
 // A flat list of usages, not an ingredient identity/reconciliation system.
 // Bare mentions remain unquantified; even repeated references are preserved.

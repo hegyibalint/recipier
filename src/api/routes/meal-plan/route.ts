@@ -1,5 +1,5 @@
 import { apiRoute, dateRange, jsonBody } from '../../lib/api.server.ts';
-import { createEntrySchema } from '../../../common/planning/schema.ts';
+import { createEntrySchema } from '@recipier/common/planning/schema';
 
 export const handle = apiRoute({
   GET: async ({ request, planning }) => Response.json({

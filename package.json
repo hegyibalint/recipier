@@ -21,6 +21,7 @@
     "deploy": "pnpm run build && pnpm -C src/api run deploy"
   },
   "devDependencies": {
+    "@recipier/common": "workspace:*",
     "@types/node": "^24",
     "typescript": "^5.9.3",
     "vite": "catalog:",

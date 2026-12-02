@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { example } from '../../../../tests/fixtures/recipe-example.ts';
-import { parseTemplate } from '../../../common/recipes/template.ts';
-import { recipeSchema } from '../../../common/recipes/schema.ts';
+import { parseTemplate } from '@recipier/common/recipes/template';
+import { recipeSchema } from '@recipier/common/recipes/schema';
 import { parseRecipe, RecipeValidationError } from './validate.ts';
 
 const minimalRecipe = {

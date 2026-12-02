@@ -1,5 +1,5 @@
 import { redirectDocument } from 'react-router';
-import { recipeSchema, type Recipe } from '../../../common/recipes/schema.ts';
+import { recipeSchema, type Recipe } from '@recipier/common/recipes/schema';
 import { allowedUser, errorMessage } from '../auth/session.client';
 import { supabase } from '../auth/supabase.client';
 

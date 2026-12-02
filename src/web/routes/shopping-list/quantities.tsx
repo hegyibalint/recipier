@@ -1,4 +1,4 @@
-import type { ShoppingTotal } from '../../../common/planning/shopping-list';
+import type { ShoppingTotal } from '@recipier/common/planning/shopping-list';
 import styles from './styles.module.css';
 
 const formatAmount = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 15 });

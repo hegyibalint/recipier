@@ -1,10 +1,16 @@
 import { isDeepStrictEqual } from 'node:util';
 import { createClient } from '@supabase/supabase-js';
-import { recipeSchema } from '../common/recipes/schema.ts';
-import { localUser, localRecipes, localRecipeId, localMealtimes, localPlan } from './local-data.ts';
-import { localStatus } from './local-status.mjs';
+import { recipeSchema } from '@recipier/common/recipes/schema';
+import { localCli, localStatus } from './local-cli.ts';
+import { localUser, localRecipes, localRecipeId, localMealtimes, localShoppingExtras, localPlan } from './local-data.ts';
 
-const { API_URL, SERVICE_ROLE_KEY } = localStatus();
+// Recipier only needs the auth and database stack. Suppress the credentials printed by start.
+const excluded = ['studio', 'imgproxy', 'mailpit', 'realtime', 'storage-api', 'edge-runtime', 'logflare', 'vector', 'supavisor'];
+const supabase = await localCli();
+supabase(['start', '-x', excluded.join(',')], 'ignore');
+supabase(['migration', 'up']);
+
+const { API_URL, SERVICE_ROLE_KEY } = await localStatus(supabase);
 if (!SERVICE_ROLE_KEY) throw new Error('The local Supabase CLI did not report a service-role key.');
 const admin = createClient(API_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -31,6 +37,10 @@ checked(await admin.from('mealtimes').upsert(localMealtimes.map(mealtime => ({
   ...mealtime, user_id: localUser.id,
 })), { onConflict: 'id', ignoreDuplicates: true }));
 
+checked(await admin.from('shopping_list_extras').upsert(localShoppingExtras.map(extra => ({
+  ...extra, user_id: localUser.id,
+})), { onConflict: 'id', ignoreDuplicates: true }));
+
 // Reuse existing assignments for these same recipe/slot pairs, including earlier demos.
 const plan = localPlan();
 const planned = checked(await admin.from('meal_plan_entries').select('date,mealtime_id,recipe_id')
@@ -47,7 +57,7 @@ for (const entry of assignments) {
 
 console.log(`\nLocal sign-in\nEmail: ${localUser.email}\nPassword: ${localUser.password}\nShopping example: /shopping-list?from=${plan.from}&through=${plan.through}\n`);
 
-function checked(result) {
+function checked<T>(result: { data: T; error: null } | { data: unknown; error: Error }): T {
   if (result.error) throw result.error;
   return result.data;
 }

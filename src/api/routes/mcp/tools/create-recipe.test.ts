@@ -3,7 +3,7 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import { test } from 'vitest';
 import { config, resource, frontend, mockMcp, token, rpc, readRpc } from '../../../test-support/mcp.ts';
 import { example } from '../../../../../tests/fixtures/recipe-example.ts';
-import { recipeJsonSchema } from '../../../../common/recipes/schema.ts';
+import { recipeJsonSchema } from '@recipier/common/recipes/schema';
 
 test('tool listing exposes recipe creation with write annotations alongside recipe listing', async () => {
   const handle = mockMcp();

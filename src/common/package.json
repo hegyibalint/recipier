@@ -2,6 +2,13 @@
   "name": "@recipier/common",
   "private": true,
   "type": "module",
+  "exports": {
+    "./planning/schema": "./planning/schema.ts",
+    "./planning/shopping-extras": "./planning/shopping-extras.ts",
+    "./planning/shopping-list": "./planning/shopping-list.ts",
+    "./recipes/schema": "./recipes/schema.ts",
+    "./recipes/template": "./recipes/template.ts"
+  },
   "scripts": {
     "check": "tsc --noEmit"
   },

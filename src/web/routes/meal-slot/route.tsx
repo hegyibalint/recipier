@@ -5,7 +5,7 @@ import { calendarDate, calendarWeek, shiftDate } from '../../lib/planning/calend
 import { addEntry, loadEntries, removeEntry, type PlanEntry } from '../../lib/planning/entries.client';
 import type { Mealtime } from '../../lib/planning/mealtimes.client';
 import { loadPlanning } from '../../lib/planning/overview.client';
-import { dateSchema, idSchema } from '../../../common/planning/schema';
+import { dateSchema, idSchema } from '@recipier/common/planning/schema';
 import type { RecipeChoice } from '../../lib/recipes/choices.client';
 import type { PageProps } from '../../lib/page-data';
 import { AssignedRecipes } from './assigned-recipes';

@@ -1,5 +1,5 @@
 import { calendarWeek, localDate, shiftDate } from '../../lib/planning/calendar';
-import { dateSchema, shoppingRangeSchema } from '../../../common/planning/schema';
+import { dateSchema, shoppingRangeSchema } from '@recipier/common/planning/schema';
 
 export type ShoppingMode = 'days' | 'next-week' | 'all' | 'linked';
 const defaultDays = 7;

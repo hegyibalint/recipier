@@ -2,8 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { ApiError } from '../api-error.server.ts';
 import { parseRecipe } from '../recipes/validate.ts';
-import { dateRangeSchema, idSchema, shoppingRangeSchema, type CreateEntry, type CreateMealtime, type DateRange, type ShoppingRange, type UpdateEntry, type UpdateMealtime } from '../../../common/planning/schema.ts';
-import { extraIngredientSchema, type NewExtraIngredient } from '../../../common/planning/shopping-extras.ts';
+import { dateRangeSchema, idSchema, shoppingRangeSchema, type CreateEntry, type CreateMealtime, type DateRange, type ShoppingRange, type UpdateEntry, type UpdateMealtime } from '@recipier/common/planning/schema';
+import { extraIngredientSchema, type NewExtraIngredient } from '@recipier/common/planning/shopping-extras';
 import { ingredientsForRecipe } from './recipe-ingredients.ts';
 
 const mealtimeColumns = 'id,name,position,created_at';

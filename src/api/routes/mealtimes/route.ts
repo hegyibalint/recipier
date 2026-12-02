@@ -1,5 +1,5 @@
 import { apiRoute, jsonBody } from '../../lib/api.server.ts';
-import { createMealtimeSchema, reorderMealtimesSchema } from '../../../common/planning/schema.ts';
+import { createMealtimeSchema, reorderMealtimesSchema } from '@recipier/common/planning/schema';
 
 export const handle = apiRoute({
   GET: async ({ planning }) => Response.json({ mealtimes: await planning.listMealtimes() }),

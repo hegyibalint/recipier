@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { Recipe } from '../../src/common/recipes/schema.ts';
+import type { Recipe } from '@recipier/common/recipes/schema';
 
 // Exercise the documented recipe rather than maintaining a separate JSON fixture.
 const spec = readFileSync(new URL('../../docs/step-template.v1.md', import.meta.url), 'utf8');

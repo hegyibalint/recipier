@@ -2,7 +2,7 @@ import { useCallback, useId, useRef, useState } from 'react';
 import { Form } from 'react-router';
 import { Button, IconButton } from '../../components/button';
 import { Dialog } from '../../components/dialog';
-import { extraIngredientLimits as limits, type ExtraIngredient } from '../../../common/planning/shopping-extras';
+import { extraIngredientLimits as limits, type ExtraIngredient } from '@recipier/common/planning/shopping-extras';
 import { TrashIcon } from './trash-icon';
 import styles from './extra-ingredient-editor.module.css';
 

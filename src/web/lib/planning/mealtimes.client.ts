@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { errorMessage } from '../auth/session.client';
 import { planningRequest } from './api.client';
-import { createMealtimeSchema, idSchema, reorderMealtimesSchema } from '../../../common/planning/schema';
+import { createMealtimeSchema, idSchema, reorderMealtimesSchema } from '@recipier/common/planning/schema';
 
 const mealtimeSchema = createMealtimeSchema.extend({
   id: idSchema, position: z.number().int().positive(), created_at: z.string(),

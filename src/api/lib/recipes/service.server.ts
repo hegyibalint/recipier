@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
-import { recipeSchema } from '../../../common/recipes/schema.ts';
+import { recipeSchema } from '@recipier/common/recipes/schema';
 import { parseRecipe } from './validate.ts';
 import { recipeSummarySchema, type RecipeSummary } from './summary.ts';
 

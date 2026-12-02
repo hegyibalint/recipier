@@ -28,8 +28,11 @@ socket. Set `DOCKER_HOST` to override detection.
 - Email: `dev@recipier.test`
 - Password: `recipier-local-only`
 
-Use the disposable credentials above on the normal sign-in page. The browser
-gets a real Supabase session, and requests use the normal access policies.
+Press **F5** in VS Code to start debugging. The default launch,
+**Local dev — auto-login**, automatically signs in with the sample account.
+Choose **Local dev — login page** or run `pnpm dev` directly to enter the disposable
+credentials yourself. Both modes use a real Supabase session and the normal access
+policies.
 
 The fixtures include Lemon pasta, Chickpea bowls, Pancakes, Garlic butter,
 Chilled tofu, Crispy tofu, Mapo tofu, and Home-style tofu, plus Breakfast and
@@ -38,11 +41,13 @@ Startup plans the tofu recipes, Pancakes, and Lemon pasta for the current weeken
 and prints a shopping-list link. Expand Soft tofu (650 g) to see the Chilled tofu
 and Mapo tofu contributions. Firm and hard tofu stay separate, as do generic and
 Chinese light soy sauce. Fermented chili bean paste (豆瓣酱) shows the original
-packaging name. Butter still shows 3 tbsp + 50 g. Remove a recipe's assignments before deleting it in the UI.
+packaging name. Butter still shows 3 tbsp + 50 g. The **Extra ingredients** section
+starts with sparkling water, mandarins, and roasted seaweed. Remove a recipe's
+assignments before deleting it in the UI.
 
 ## Isolation and persistence
 
-`src/supabase/seed-local.mjs` reads keys from the running **local** CLI stack and refuses
+`src/supabase/local-dev.ts` reads keys from the running **local** CLI stack and refuses
 to seed any API other than `http://127.0.0.1:54321`. Its privileged key is used
 only in the Node seeding process; the app gets the publishable key and real user
 sessions, with the normal RLS policies. It does not modify `.env` or use the
@@ -51,8 +56,9 @@ linked hosted project's credentials.
 Fixtures live in `src/supabase/local-data.ts`. Edit them and restart `pnpm dev`
 to see the updated scenario. Startup refreshes fixture recipe documents by stable
 ID, so edits to those sample documents are overwritten. It leaves recipes you
-create separately untouched. It restores missing sample mealtimes, and moves its
-own sample assignments to the current weekend without duplicating assignments
+create separately untouched. It restores missing sample mealtimes and shopping
+extras without overwriting edits to them. It moves its own sample assignments
+to the current weekend without duplicating assignments
 already in the same slots. Fixture IDs are separate from the pgTAP test fixtures,
 so the database tests can run against the seeded database.
 The Vitest fixture tests validate recipe schemas, references, and dependencies.
@@ -69,19 +75,19 @@ Use `local` to run Supabase CLI commands with the same container socket detectio
 
 ```sh
 # Apply newly added migrations to an already-running local database:
-pnpm -C src/supabase run local migration up --local
+pnpm -C src/supabase run local migration up
 # Run database tests:
 pnpm -C src/supabase run local test db
 # Stop Supabase while preserving data:
 pnpm -C src/supabase run local stop
 ```
 
-To start over, stop the app, run `pnpm -C src/supabase run local db reset --local`
+To start over, stop the app, run `pnpm -C src/supabase run local db reset`
 (destroys local app data), then run `pnpm dev` to recreate the user
 and sample rows.
 This reset is required once for local databases created before the consolidated
 `20261107120000_initial_schema.sql` baseline; `migration up` cannot upgrade the
 old history to the baseline. See [database setup](database.md) for fresh
 hosted installations. The automatic SQL seeder remains disabled so CI can validate
-migrations against an empty database. Never run a linked/hosted reset for this
-local development workflow.
+migrations against an empty database. Supabase CLI v3 targets the local database
+by default. Never add `--remote` to the reset command for this workflow.

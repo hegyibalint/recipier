@@ -1,5 +1,5 @@
-import { recipeSchema, type Component, type Recipe } from '../../../common/recipes/schema.ts';
-import { parseTemplate } from '../../../common/recipes/template.ts';
+import { recipeSchema, type Component, type Recipe } from '@recipier/common/recipes/schema';
+import { parseTemplate } from '@recipier/common/recipes/template';
 
 export type Issue = { code: string; path: string; message: string };
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { planningRequest } from './api.client';
-import { createEntrySchema, dateRangeSchema, idSchema, type DateRange } from '../../../common/planning/schema';
+import { createEntrySchema, dateRangeSchema, idSchema, type DateRange } from '@recipier/common/planning/schema';
 
 const entrySchema = createEntrySchema.safeExtend({ id: idSchema, created_at: z.string() });
 export type PlanEntry = z.infer<typeof entrySchema>;

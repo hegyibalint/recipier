@@ -1,5 +1,5 @@
-import type { Recipe } from '../../../common/recipes/schema.ts';
-import { parseTemplate } from '../../../common/recipes/template.ts';
+import type { Recipe } from '@recipier/common/recipes/schema';
+import { parseTemplate } from '@recipier/common/recipes/template';
 
 type StepPart = { text: string; kind?: 'i' | 'c' };
 

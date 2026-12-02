@@ -1,5 +1,5 @@
 import { planningRequest } from '../../lib/planning/api.client';
-import { extraIngredientIdSchema, extraIngredientsSchema, newExtraIngredientSchema, updateExtraIngredientSchema } from '../../../common/planning/shopping-extras';
+import { extraIngredientIdSchema, extraIngredientsSchema, newExtraIngredientSchema, updateExtraIngredientSchema } from '@recipier/common/planning/shopping-extras';
 
 const endpoint = 'shopping-list-extras';
 
