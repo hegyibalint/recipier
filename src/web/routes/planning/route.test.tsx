@@ -6,7 +6,8 @@ import { navigation, renderWithRouter } from '../../lib/test-support/router';
 import { calendarWeek, localDate } from '../../lib/planning/calendar';
 import { loadPlanning } from '../../lib/planning/overview.client';
 import { deleteMealtime, reorderMealtimes, saveMealtime } from '../../lib/planning/mealtimes.client';
-import Planning, { clientAction, clientLoader, HydrateFallback, shouldRevalidate } from './route';
+import Planning, { HydrateFallback } from './page';
+import { clientAction, clientLoader, shouldRevalidate } from './route';
 import { MealtimeControls } from './mealtime-controls';
 
 vi.mock('../../lib/planning/overview.client', () => ({ loadPlanning: vi.fn() }));

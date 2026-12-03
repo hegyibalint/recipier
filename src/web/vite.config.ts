@@ -63,14 +63,10 @@ export default defineConfig(({ mode, command, isPreview }) => {
           rolldownOptions: {
             // _redirects maps public URLs to these documents. The Worker has its own entry.
             input: [
-              'routes/recipes/page.html',
-              'routes/planning/page.html',
-              'routes/shopping-list/page.html',
-              'routes/recipe-detail/page.html',
-              'routes/meal-slot/page.html',
-              'routes/login/page.html',
-              'routes/connect/page.html',
-              'routes/logout/page.html',
+              'pages/app.html',
+              'pages/login.html',
+              'pages/connect.html',
+              'pages/logout.html',
             ].map(file => resolve(webRoot, file)),
           },
         },

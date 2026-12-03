@@ -4,7 +4,8 @@ import { test, vi } from 'vitest';
 import { navigation, renderWithRouter } from '../../lib/test-support/router';
 import { addEntry, loadEntries, removeEntry } from '../../lib/planning/entries.client';
 import { loadPlanning } from '../../lib/planning/overview.client';
-import MealSlot, { clientAction, clientLoader, HydrateFallback } from './route';
+import MealSlot, { HydrateFallback } from './page';
+import { clientAction, clientLoader } from './route';
 
 vi.mock('../../lib/planning/overview.client', () => ({ loadPlanning: vi.fn() }));
 vi.mock('../../lib/planning/entries.client', () => ({ addEntry: vi.fn(), removeEntry: vi.fn(), loadEntries: vi.fn() }));

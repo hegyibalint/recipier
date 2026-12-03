@@ -33,29 +33,35 @@ async function smoke(origin) {
     redirect, signal: AbortSignal.timeout(20_000),
   });
 
-  // Deep links serve their own documents without redirecting to a shared shell.
-  const pages = {
-    '/': 'My recipes',
-    '/recipes/12345678-1234-4234-8234-123456789abc': 'Recipe',
-    '/planning': 'Planning',
-    '/planning/2026-11-06/12345678-1234-4234-8234-123456789abc': 'Meal slot',
-    '/shopping-list': 'Shopping list',
-    '/auth/login': 'Sign in',
-    '/auth/connect?authorization_id=example': 'ChatGPT access',
-    '/auth/logout': 'Sign out',
+  const workspacePaths = [
+    '/', '/?q=soup',
+    '/recipes/12345678-1234-4234-8234-123456789abc',
+    '/planning?week=2026-11-02&day=2026-11-06',
+    '/planning/2026-11-06/12345678-1234-4234-8234-123456789abc/',
+    '/shopping-list/', '/shopping-list?mode=all',
+  ];
+  const authPages = {
+
+    '/auth/login': 'Sign in · Recipier Invite-Only Beta',
+    '/auth/connect?authorization_id=example': 'ChatGPT access · Recipier',
+    '/auth/logout': 'Sign out · Recipier',
   };
-  const entries = new Set();
-  for (const [path, title] of Object.entries(pages)) {
+  const entries = new Map();
+  for (const [path, title] of [...workspacePaths.map(path => [path, 'Recipier']), ...Object.entries(authPages)]) {
     const response = await request(path);
     assert.equal(response.status, 200, path);
     assert.match(response.headers.get('Content-Type'), /^text\/html/, path);
     assert.match(response.headers.get('Content-Security-Policy'), /script-src 'self';/, path);
     const html = await response.text();
-    assert.ok(html.includes(`<title>${title} · `), path);
+    assert.ok(html.includes(`<title>${title}</title>`), path);
     const [entry, ...others] = [...html.matchAll(/<script\b[^>]*\bsrc="(\/assets\/[^"\s]+\.js)"/g)];
     assert.ok(entry && others.length === 0, `Expected one entry script for ${path}`);
-    assert.ok(!entries.has(entry[1]), `Entry script is shared by two documents: ${path}`);
-    entries.add(entry[1]);
+    if (entries.has(title)) {
+      assert.equal(entry[1], entries.get(title), `Expected the same workspace entry for ${path}`);
+    } else {
+      assert.ok(![...entries.values()].includes(entry[1]), `Expected a separate entry for ${path}`);
+      entries.set(title, entry[1]);
+    }
   }
   const legacy = await request('/meals', 'manual');
   assert.equal(legacy.status, 302);

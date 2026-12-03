@@ -11,13 +11,15 @@ To run the application checks locally, use `pnpm build` then `pnpm test` with
 `.env` or exported settings from [`.env.example`](../.env.example). For Vitest
 alone, run `pnpm test:unit` without building.
 
-Vite writes the static pages to `.cache/build/client` and the API Worker to
+Vite writes the static frontend to `.cache/build/client` and the API Worker to
 `.cache/build/server`. Wrangler deploys both together. The asset rewrites in
-`src/web/public/_redirects` map public page URLs to the documents built from
-`src/web/routes/`. API and MCP paths go to `src/api/worker.ts` instead. `src/api/wrangler.jsonc` is the
-source configuration. From the repository root, `pnpm run deploy` builds and
-publishes both together. To verify the bundle without publishing, run
-`pnpm run deploy --dry-run`.
+`src/web/public/_redirects` serve the app entry (`src/web/pages/app.html`) for
+known workspace URLs, so React Router handles both direct visits and in-app
+navigation. Auth URLs serve separate documents from `src/web/pages/`. Each HTML
+entry starts its router from `src/web/routes/`. API and MCP paths go to `src/api/worker.ts`
+instead, as configured in `src/api/wrangler.jsonc`. From the repository root,
+`pnpm run deploy` builds and publishes both together. To verify the bundle
+without publishing, run `pnpm run deploy --dry-run`.
 
 ## Configure the production environment
 

@@ -5,11 +5,11 @@ import { navigation, renderWithRouter } from '../../lib/test-support/router.tsx'
 import { document, id, row } from '../../lib/test-support/recipes.ts';
 import * as router from 'react-router';
 import { deleteRecipe, renameRecipe } from '../../lib/recipes/store.client.ts';
-import * as page from './route.tsx';
+import Recipe, { HydrateFallback } from './page';
+import { clientAction } from './route';
 
 vi.mock('../../lib/recipes/store.client.ts', () => ({ loadRecipe: vi.fn(), deleteRecipe: vi.fn(), renameRecipe: vi.fn() }));
 
-const Recipe = page.default;
 type Options = {
   navigation?: { state: typeof navigation.state; formData?: FormData };
   deleteRecipe?: typeof deleteRecipe;
@@ -18,7 +18,6 @@ function pageModule(options: Options = {}) {
   Object.assign(navigation, { state: 'idle', formData: undefined }, options.navigation);
   vi.mocked(deleteRecipe).mockReset();
   if (options.deleteRecipe) vi.mocked(deleteRecipe).mockImplementation(options.deleteRecipe);
-  return page;
 }
 function renderPage(loaderData: unknown, actionData?: unknown, options?: Options) {
   pageModule(options);
@@ -27,7 +26,7 @@ function renderPage(loaderData: unknown, actionData?: unknown, options?: Options
 
 test('detail action only deletes for an explicit POST delete intent using the route ID', async () => {
   const calls: string[] = [];
-  const { clientAction } = pageModule({ deleteRecipe: async recipeId => { calls.push(recipeId); return router.redirect('/'); } });
+  pageModule({ deleteRecipe: async recipeId => { calls.push(recipeId); return router.redirect('/'); } });
   const action = (intent: string, method = 'POST') => clientAction({
     params: { recipeId: id },
     request: new Request('http://localhost/recipes/' + id, { method, body: new URLSearchParams({ intent, recipeId: 'untrusted' }) }),
@@ -43,7 +42,7 @@ test('detail action only deletes for an explicit POST delete intent using the ro
 
 test('rename action uses the route ID and forwards only the title', async () => {
   vi.mocked(renameRecipe).mockResolvedValue({ savedTitle: 'New title' });
-  const result = await page.clientAction({
+  const result = await clientAction({
     params: { recipeId: id },
     request: new Request('http://localhost/recipes/' + id, {
       method: 'POST', body: new URLSearchParams({ intent: 'rename', title: 'New title', recipeId: 'untrusted' }),
@@ -139,7 +138,7 @@ test('not-found, retry, and hydration states render', () => {
   const errorHtml = renderPage({ recipe: null, error: 'Please try again.' });
   assert.match(errorHtml, /role="alert"/);
   assert.match(errorHtml, /Try again/);
-  const { HydrateFallback } = pageModule();
+  pageModule();
   const html = renderWithRouter(createElement(HydrateFallback));
   assert.match(html, /role="status"/);
   assert.match(html, /Loading your recipe/);

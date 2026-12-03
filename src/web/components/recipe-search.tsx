@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Form, useSearchParams } from 'react-router';
 import { Button } from './button';
 import { Card } from './card';
 import { Dialog } from './dialog';
@@ -22,14 +22,14 @@ export function RecipeSearch() {
       </Card>
       <Dialog open={open} onClose={() => setOpen(false)} title="Search recipes" initialFocusRef={input}
         footer={<Button type="submit" form={formId}>Search</Button>}>
-        <form id={formId} action="/" method="get" role="search" aria-label="Recipes"
+        <Form id={formId} action="/" method="get" role="search" aria-label="Recipes"
           onSubmit={() => setOpen(false)}>
           <Card className={styles.field}>
             <SearchIcon />
             <input ref={input} key={query} type="search" name="q" aria-label="Search recipes"
               placeholder="What would you like to cook?" defaultValue={query} />
           </Card>
-        </form>
+        </Form>
       </Dialog>
     </>
   );

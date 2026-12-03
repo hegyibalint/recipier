@@ -1,4 +1,4 @@
-import { Form } from 'react-router';
+import { Form, Link } from 'react-router';
 import type { PlanEntry } from '../../lib/planning/entries.client';
 import type { RecipeChoice } from '../../lib/recipes/choices.client';
 import styles from './styles.module.css';
@@ -22,7 +22,7 @@ export function AssignedRecipes({ entries, recipes, busy }: Props) {
           return (
             <li key={entry.id} className={styles.assignedRow}>
               <div>
-                <a href={`/recipes/${entry.recipe_id}`}>{title ?? 'Recipe unavailable'}</a>
+                <Link to={`/recipes/${entry.recipe_id}`}>{title ?? 'Recipe unavailable'}</Link>
                 {entry.multiplier !== 1 && <span> · ×{entry.multiplier}</span>}
               </div>
               <Form method="post" replace preventScrollReset>

@@ -1,20 +1,15 @@
-import { useEffect, useState } from 'react';
-import { useNavigation, useRevalidator, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
+import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import { z } from 'zod';
-import { calendarDate, calendarWeek, shiftDate } from '../../lib/planning/calendar';
+import { dateSchema, idSchema } from '@recipier/common/planning/schema';
+import { pageRoute } from '../../lib/page-data';
+import { shiftDate } from '../../lib/planning/calendar';
 import { addEntry, loadEntries, removeEntry, type PlanEntry } from '../../lib/planning/entries.client';
 import type { Mealtime } from '../../lib/planning/mealtimes.client';
 import { loadPlanning } from '../../lib/planning/overview.client';
-import { dateSchema, idSchema } from '@recipier/common/planning/schema';
 import type { RecipeChoice } from '../../lib/recipes/choices.client';
-import type { PageProps } from '../../lib/page-data';
-import { AssignedRecipes } from './assigned-recipes';
-import { RecipePicker } from './recipe-picker';
-import styles from './styles.module.css';
+import View, { HydrateFallback } from './page';
 
 const slotParams = z.object({ date: dateSchema, mealtimeId: idSchema });
-const dateLabel = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeZone: 'UTC' });
-const weekPath = (date: string) => `/planning?week=${calendarWeek(date).start}&day=${date}`;
 
 type SlotData = {
   date: string | null;
@@ -69,51 +64,6 @@ export async function clientAction({ request, params }: Pick<ActionFunctionArgs,
   return {};
 }
 
-export function HydrateFallback() {
-  return <><h1 className="page-title">Meal slot</h1><p role="status">Loading your meal slot…</p></>;
-}
-
-export default function MealSlot({ loaderData, actionData }: PageProps<typeof clientLoader, typeof clientAction>) {
-  // Keep the search draft on the page while a submission revalidates the slot.
-  const [query, setQuery] = useState('');
-  const navigation = useNavigation();
-  const revalidator = useRevalidator();
-  const busy = navigation.state !== 'idle' || revalidator.state !== 'idle';
-  const submittedRecipe = navigation.state === 'idle' ? null : navigation.formData?.get('recipe_id');
-  const { date, meal, entries, recipes, error, notFound } = loaderData;
-  const title = meal?.name ?? 'Meal slot';
-  useEffect(() => { document.title = `${title} · Planning · Recipier`; }, [title]);
-
-  return (
-    <div aria-busy={busy}>
-      <nav className={styles.back} aria-label="Planning">
-        <a href={date ? weekPath(date) : '/planning'}>← Back to week</a>
-      </nav>
-      <header className={styles.intro}>
-        <h1 className={`page-title ${styles.title}`}>{meal?.name ?? 'Meal slot'}</h1>
-        {date && <p><time dateTime={date}>{dateLabel.format(calendarDate(date))}</time></p>}
-      </header>
-      {actionData?.error && <p role="alert">{actionData.error}</p>}
-      {error ? (
-        <>
-          <p role="alert">{error}</p>
-          <button type="button" disabled={busy} onClick={() => revalidator.revalidate()}>{busy ? 'Trying again…' : 'Try again'}</button>
-        </>
-      ) : notFound ? (
-        <p>This meal slot isn’t available. The meal time may have been removed.</p>
-      ) : meal && (
-        <>
-          <AssignedRecipes entries={entries} recipes={recipes} busy={busy} />
-          <RecipePicker
-            recipes={recipes}
-            mealName={meal.name}
-            query={query}
-            onQueryChange={setQuery}
-            busy={busy}
-            addingRecipeId={typeof submittedRecipe === 'string' ? submittedRecipe : undefined}
-          />
-        </>
-      )}
-    </div>
-  );
-}
+export const mealSlotRoute = pageRoute({
+  path: '/planning/:date/:mealtimeId', View, loader: clientLoader, action: clientAction, HydrateFallback,
+});

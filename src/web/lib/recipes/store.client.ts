@@ -1,4 +1,4 @@
-import { redirectDocument } from 'react-router';
+import { redirect, redirectDocument } from 'react-router';
 import { recipeSchema, type Recipe } from '@recipier/common/recipes/schema';
 import { allowedUser, errorMessage } from '../auth/session.client';
 import { supabase } from '../auth/supabase.client';
@@ -68,7 +68,7 @@ export async function deleteRecipe(id: string): Promise<{ error: string } | Resp
       .maybeSingle();
     if (error) return { error: 'Could not delete this recipe. Please try again.' };
     if (!data) return { error: 'This recipe isn’t available. It may already have been deleted.' };
-    return redirectDocument('/');
+    return redirect('/');
   } catch (error) {
     return { error: errorMessage(error) };
   }

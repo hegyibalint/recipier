@@ -4,7 +4,7 @@ import { test, vi } from 'vitest';
 import { renderWithRouter } from '../../lib/test-support/router.tsx';
 import { document, row } from '../../lib/test-support/recipes.ts';
 import type { RecipeRow } from '../../lib/recipes/store.client.ts';
-import Recipes from './route.tsx';
+import Recipes from './page';
 
 vi.mock('../../lib/auth/session.client.ts', () => ({ errorMessage: vi.fn(), signOut: vi.fn() }));
 vi.mock('../../lib/recipes/store.client.ts', () => ({ loadRecipes: vi.fn(), recipeLimit: 50 }));

@@ -1,15 +1,15 @@
 # Public page URLs are independent of the source folders.
-/ /routes/recipes/page 200
-/planning /routes/planning/page 200
-/shopping-list /routes/shopping-list/page 200
-/auth/login /routes/login/page 200
-/auth/connect /routes/connect/page 200
-/auth/logout /routes/logout/page 200
-/templates/recipe /routes/recipe-detail/page 200
-/templates/meal-slot /routes/meal-slot/page 200
+/ /pages/app 200
+/planning /pages/app 200
+/planning/ /pages/app 200
+/shopping-list /pages/app 200
+/shopping-list/ /pages/app 200
+/auth/login /pages/login 200
+/auth/connect /pages/connect 200
+/auth/logout /pages/logout 200
 /meals /planning 302
 /meals/ /planning 302
-/recipes/:recipeId /routes/recipe-detail/page 200
-/recipes/:recipeId/ /routes/recipe-detail/page 200
-/planning/:date/:mealtimeId /routes/meal-slot/page 200
-/planning/:date/:mealtimeId/ /routes/meal-slot/page 200
+/recipes/:recipeId /pages/app 200
+/recipes/:recipeId/ /pages/app 200
+/planning/:date/:mealtimeId /pages/app 200
+/planning/:date/:mealtimeId/ /pages/app 200

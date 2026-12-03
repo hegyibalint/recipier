@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import { useEffect, type ComponentType } from 'react';
 import { useActionData, useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs, type RouteObject } from 'react-router';
 
 type Loader = (args: LoaderFunctionArgs) => unknown;
@@ -11,12 +11,14 @@ export type PageProps<L extends Loader, A extends Action = () => undefined> = {
 };
 
 export function pageRoute<L extends Loader, A extends Action = () => undefined>({
-  View, loader, action, ...route
+  View, loader, action, title, ...route
 }: {
   View: ComponentType<PageProps<L, A>>;
   loader: L;
   action?: A;
   path: string;
+  title?: string;
+  handle?: RouteObject['handle'];
   HydrateFallback: ComponentType;
   shouldRevalidate?: RouteObject['shouldRevalidate'];
 }): RouteObject {
@@ -25,6 +27,9 @@ export function pageRoute<L extends Loader, A extends Action = () => undefined>(
     loader,
     action,
     Component: function Page() {
+      useEffect(() => {
+        if (title) document.title = `${title} · Recipier`;
+      }, [title]);
       return <View loaderData={useLoaderData() as PageData<L>} actionData={useActionData() as PageData<A> | undefined} />;
     },
   };
