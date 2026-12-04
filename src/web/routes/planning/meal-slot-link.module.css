@@ -16,7 +16,7 @@
     background: color-mix(in srgb, var(--color-surface-raised) 50%, transparent);
   }
 
-  &:hover, &:focus-visible {
+  &:any-link:hover, &:focus-visible {
     border-color: var(--color-border);
     background: var(--color-surface-raised);
 
@@ -28,6 +28,40 @@
       opacity: 1;
     }
   }
+}
+
+.slotLoading {
+  display: grid;
+  align-content: start;
+  gap: .65rem;
+  border: var(--border-divider);
+
+  &::before, &::after {
+    content: '';
+    width: 85%;
+    height: .75rem;
+    border-radius: 1rem;
+    background: var(--color-divider);
+  }
+
+  &::after {
+    width: 60%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slotLoading {
+    &::before, &::after {
+      background-image: linear-gradient(90deg, transparent 38%, var(--color-surface-raised) 50%, transparent 62%);
+      background-size: 250% 100%;
+      animation: shimmer 1.7s linear infinite;
+    }
+  }
+}
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
 }
 
 .recipes {

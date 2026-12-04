@@ -6,7 +6,21 @@ import styles from './styles.module.css';
 import type { clientLoader } from './route';
 
 export function HydrateFallback() {
-  return <><h1 className={`page-title ${styles.title}`}>My recipes</h1><p role="status">Loading your recipes…</p></>;
+  return (
+    <>
+      <h1 className={`page-title ${styles.title}`}>My recipes</h1>
+      <p className="muted" role="status">Loading your recipes…</p>
+      <div className={styles.list} aria-hidden="true">
+        {[0, 1, 2, 3].map(index => (
+          <Card key={index} className={`${styles.card} ${styles.skeleton}`}>
+            <div className={styles.cardHeading}><span /><span /></div>
+            <div className={styles.description}><span /><span /><span /></div>
+            <div className={styles.metadata}><span /><span /></div>
+          </Card>
+        ))}
+      </div>
+    </>
+  );
 }
 
 export default function Recipes({ loaderData }: PageProps<typeof clientLoader>) {

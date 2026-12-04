@@ -9,13 +9,15 @@ const destinations = [
   { to: '/shopping-list', label: 'Shopping list' },
 ];
 
-export function AppShell({ children, loading = false, wide = false }: {
+export function AppShell({ children, loading = false, wide = false, pendingPathname }: {
   children: ReactNode;
   loading?: boolean;
   wide?: boolean;
+  pendingPathname?: string;
 }) {
   const busy = useNavigation().state !== 'idle' || loading;
-  const pathname = useLocation().pathname.replace(/\/$/, '') || '/';
+  const location = useLocation();
+  const pathname = (pendingPathname ?? location.pathname).replace(/\/$/, '') || '/';
   return (
     <div className={styles.shell}>
       <a className={styles.skipLink} href="#main-content">Skip to content</a>

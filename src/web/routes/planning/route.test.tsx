@@ -186,8 +186,19 @@ test('planning handles meal row mutations in place', async () => {
   assert.deepEqual(await act([['intent', 'update']]), { error: 'This meal time isn’t available.' });
 });
 
-test('loading and pending states are accessible', () => {
-  assert.match(renderWithRouter(createElement(HydrateFallback)), /role="status">Loading your week/);
+test('the loading view reserves a calendar row and shows the requested week and day', () => {
+  const html = renderWithRouter(createElement(HydrateFallback), '/planning?week=2026-11-02&day=2026-11-06');
+  assert.match(html, /<h1[^>]*>Planning<\/h1>/);
+  assert.match(html, /role="status">Loading your week/);
+  assert.match(html, /class="selectedDate"><h3>Friday, November 6, 2026/);
+  assert.equal((html.match(/class="mealRow"/g) ?? []).length, 1);
+  assert.match(html, /class="mealPlaceholder"/);
+  assert.equal((html.match(/class="slot slotLoading"/g) ?? []).length, 7);
+  assert.match(html, /aria-label="Planning actions" inert=""/);
+  assert.doesNotMatch(html, /class="dayChoice"[^>]*href=|Add recipe/);
+});
+
+test('pending updates retain the existing view and expose a busy state', () => {
   navigation.state = 'loading';
   assert.match(render(), /aria-busy="true"/);
   assert.match(render({ ...loaderData, error: 'Failed.' }), /disabled="">Trying again…/);

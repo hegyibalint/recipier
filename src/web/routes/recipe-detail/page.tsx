@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useNavigation, useRevalidator } from 'react-router';
 import { ConfirmDelete } from '../../components/confirm-delete';
+import { PageLoading } from '../../components/page-loading';
 import { Stepper } from '../../components/stepper';
 import { RecipeContents } from './recipe-contents';
 import { EditableTitle } from './editable-title';
@@ -12,8 +13,7 @@ export function HydrateFallback() {
   return (
     <>
       <nav className={styles.navigation} aria-label="Recipes"><Link to="/">← My recipes</Link></nav>
-      <h1 className={styles.title}>Recipe</h1>
-      <p role="status">Loading your recipe…</p>
+      <PageLoading title="Recipe" message="Loading your recipe…" />
     </>
   );
 }

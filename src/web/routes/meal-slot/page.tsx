@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigation, useRevalidator } from 'react-router';
+import { PageLoading } from '../../components/page-loading';
 import { calendarDate, calendarWeek } from '../../lib/planning/calendar';
 import type { clientAction, clientLoader } from './route';
 import type { PageProps } from '../../lib/page-route';
@@ -11,7 +12,7 @@ const dateLabel = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeZo
 const weekPath = (date: string) => `/planning?week=${calendarWeek(date).start}&day=${date}`;
 
 export function HydrateFallback() {
-  return <><h1 className="page-title">Meal slot</h1><p role="status">Loading your meal slot…</p></>;
+  return <PageLoading title="Meal slot" message="Loading your meal slot…" />;
 }
 
 export default function MealSlotPage({ loaderData, actionData }: PageProps<typeof clientLoader, typeof clientAction>) {

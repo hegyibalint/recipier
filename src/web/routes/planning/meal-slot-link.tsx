@@ -3,6 +3,10 @@ import type { PlanEntry } from '../../lib/planning/entries.client';
 import type { Mealtime } from '../../lib/planning/mealtimes.client';
 import styles from './meal-slot-link.module.css';
 
+export function MealSlotPlaceholder() {
+  return <div className={`${styles.slot} ${styles.slotLoading}`} aria-hidden="true" />;
+}
+
 export function MealSlotLink({ day, meal, entries, recipeNames }: {
   day: string;
   meal: Mealtime;

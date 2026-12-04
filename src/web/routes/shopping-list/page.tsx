@@ -1,5 +1,6 @@
 import { Link, useNavigation, useRevalidator } from 'react-router';
 import { Button } from '../../components/button';
+import { PageLoading } from '../../components/page-loading';
 import { Stepper } from '../../components/stepper';
 import { calendarDate, shiftDate } from '../../lib/planning/calendar';
 import type { ShoppingRange } from '@recipier/common/planning/schema';
@@ -14,7 +15,7 @@ import styles from './styles.module.css';
 const formatDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 
 export function HydrateFallback() {
-  return <><h1 className="page-title">Shopping list</h1><p role="status">Loading your shopping list…</p></>;
+  return <PageLoading title="Shopping list" message="Loading your shopping list…" />;
 }
 
 export default function ShoppingList({ loaderData, actionData }: PageProps<typeof clientLoader, typeof clientAction>) {
