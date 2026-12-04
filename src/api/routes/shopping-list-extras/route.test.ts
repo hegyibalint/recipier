@@ -3,7 +3,7 @@ import { test } from 'vitest';
 import { api, assertOwner, id, owner, page, token } from '../../test-support/api';
 import { handle } from './route';
 
-const ingredient = { name: 'Ice', original_name: null, description: null, quantities: [{ amount: 2, unit: 'bags' }] };
+const ingredient = { name: 'Ice', amount_text: null, original_name: null, description: null, quantities: [{ amount: 2, unit: 'bags' }] };
 const item = { id, ...ingredient };
 
 test('lists just the verified owner’s extra ingredients in creation order', async () => {
@@ -34,8 +34,20 @@ test('adds a structured ingredient and derives its owner from the session', asyn
   assert.equal(handler.calls.length, 1);
 });
 
+test('adds an item with a free-form amount and no structured quantities', async () => {
+  const input = { name: 'Diapers', amount_text: 'a big pack' };
+  const stored = { ...input, original_name: null, description: null, quantities: [] };
+  const handler = api(handle, async request => {
+    assert.deepEqual(await request.json(), { ...stored, user_id: owner });
+    return Response.json({ id, ...stored });
+  });
+  const response = await handler.request({ method: 'POST', payload: input });
+  assert.equal(response.status, 201);
+  assert.deepEqual(await response.json(), { id, ...stored });
+});
+
 test('edits only the requested item belonging to the owner and clears omitted optional fields', async () => {
-  const updated = { name: 'Lemons', original_name: null, description: null, quantities: [] };
+  const updated = { name: 'Lemons', amount_text: null, original_name: null, description: null, quantities: [] };
   const handler = api(handle, async request => {
     const url = assertOwner(request, 'shopping_list_extras');
     assert.equal(request.method, 'PATCH');

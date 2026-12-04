@@ -7,7 +7,7 @@ const ingredient = {
   name: 'Ice', original_name: '氷', description: 'For drinks',
   quantities: [{ amount: 2, unit: 'bags' }, { amount: 500, unit: 'g' }],
 };
-const item = { id, ...ingredient };
+const item = { id, amount_text: null, ...ingredient };
 
 test('MCP discovers and uses the three extra ingredient tools with the caller JWT', async () => {
   const bearer = await token();
@@ -19,7 +19,7 @@ test('MCP discovers and uses the three extra ingredient tools with the caller JW
     assert.equal(url.pathname, '/rest/v1/shopping_list_extras');
     assert.equal(request.headers.get('Authorization'), 'Bearer ' + bearer);
     if (request.method === 'POST') {
-      assert.deepEqual(await request.json(), { ...ingredient, user_id: config.userId });
+      assert.deepEqual(await request.json(), { ...ingredient, amount_text: null, user_id: config.userId });
       return Response.json(item);
     }
     assert.equal(url.searchParams.get('user_id'), 'eq.' + config.userId);

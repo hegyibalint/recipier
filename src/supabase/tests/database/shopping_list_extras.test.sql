@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(14);
+select plan(16);
 
 insert into auth.users (id) values
   ('00000000-0000-4000-8000-000000000001'),
@@ -14,9 +14,12 @@ set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000001","r
 select lives_ok($$insert into shopping_list_extras (name, original_name, quantities)
   values ('Ice', '氷', '[{"amount":2,"unit":"bags"},{"amount":500,"unit":"g"}]')$$, 'Browser user can add a structured item');
 select is((select array_agg(name) from shopping_list_extras), array['Ice'], 'Only own items are visible');
-select lives_ok($$update shopping_list_extras set description = 'For drinks', quantities = '[{"amount":2,"unit":null}]'$$,
+select lives_ok($$update shopping_list_extras set description = 'For drinks', amount_text = 'a big bag', quantities = '[{"amount":2,"unit":null}]'$$,
   'Browser user can update their own fields');
 select is((select description from shopping_list_extras), 'For drinks', 'Edited description persists');
+select is((select amount_text from shopping_list_extras), 'a big bag', 'Edited amount text persists');
+select throws_ok($$update shopping_list_extras set amount_text = '  '$$,
+  '23514', null, 'Blank amount text is rejected');
 select throws_ok($$update shopping_list_extras set user_id = '00000000-0000-4000-8000-000000000002'$$,
   '42501', null, 'Ownership cannot be edited');
 select throws_ok($$insert into shopping_list_extras (user_id, name)

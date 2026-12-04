@@ -8,7 +8,7 @@ import { ingredientsForRecipe } from './recipe-ingredients.ts';
 
 const mealtimeColumns = 'id,name,position,created_at';
 const entryColumns = 'id,date,mealtime_id,recipe_id,multiplier,created_at';
-const extraColumns = 'id,name,original_name,description,quantities';
+const extraColumns = 'id,name,amount_text,original_name,description,quantities';
 const mealtimeUsageSchema = z.looseObject({
   planned_meals: z.array(z.object({ count: z.number().int().nonnegative() })).length(1),
 });
@@ -115,8 +115,11 @@ export function planningService(database: SupabaseClient, userId: string) {
   };
 }
 
-function extraFields({ name, original_name, description, quantities }: NewExtraIngredient) {
-  return { name, original_name: original_name ?? null, description: description ?? null, quantities: quantities ?? [] };
+function extraFields({ name, amount_text, original_name, description, quantities }: NewExtraIngredient) {
+  return {
+    name, amount_text: amount_text ?? null, original_name: original_name ?? null,
+    description: description ?? null, quantities: quantities ?? [],
+  };
 }
 
 function checkError(error: DatabaseError | null) {

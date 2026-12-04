@@ -71,11 +71,12 @@ describe('local development fixtures', () => {
     ]);
   });
 
-  it('contains valid shopping extras with measured, counted, and unspecified quantities', () => {
+  it('contains valid shopping extras with measured, counted, free-form, and unspecified quantities', () => {
     const extras = localShoppingExtras.map(extra => extraIngredientSchema.parse(extra));
     expect(extras.some(extra => extra.quantities.some(quantity => quantity.unit !== null))).toBe(true);
     expect(extras.some(extra => extra.quantities.some(quantity => quantity.unit === null))).toBe(true);
-    expect(extras.some(extra => extra.quantities.length === 0)).toBe(true);
+    expect(extras.some(extra => extra.amount_text !== null && extra.quantities.length === 0)).toBe(true);
+    expect(extras.some(extra => extra.amount_text === null && extra.quantities.length === 0)).toBe(true);
   });
 
   it('contains valid mealtime windows', () => {

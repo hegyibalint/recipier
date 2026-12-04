@@ -16,22 +16,25 @@ export function ExtraIngredientEditor({ item, open, busy, error, onClose }: {
   const form = useId();
   const name = useRef<HTMLInputElement>(null);
   return (
-    <Dialog open={open} onClose={onClose} title={item ? 'Edit extra ingredient' : 'Add extra ingredient'} initialFocusRef={name}
+    <Dialog open={open} onClose={onClose} title="Edit item" initialFocusRef={name}
       footer={<>
         <Button variant="secondary" disabled={busy} onClick={onClose}>Cancel</Button>
-        <Button type="submit" form={form} disabled={busy}>{item ? 'Save' : 'Add ingredient'}</Button>
+        <Button type="submit" form={form} disabled={busy}>Save</Button>
       </>}>
-      {open && <Form id={form} method="post" replace preventScrollReset className={styles.editor}>
-        <input type="hidden" name="intent" value={item ? 'edit' : 'add'} />
-        {item && <input type="hidden" name="id" value={item.id} />}
-        <label>Name <input ref={name} name="name" required readOnly={busy} maxLength={limits.name} defaultValue={item?.name} /></label>
+      {open && item && <Form id={form} method="post" replace preventScrollReset className={styles.editor}>
+        <input type="hidden" name="intent" value="edit" />
+        <input type="hidden" name="id" value={item.id} />
+        <label>What <input ref={name} name="name" required readOnly={busy} maxLength={limits.name} defaultValue={item.name} /></label>
+        <label>How much (optional)
+          <input name="amount_text" maxLength={limits.amountText} readOnly={busy} defaultValue={item.amount_text ?? ''} />
+        </label>
         <label>Original name (optional)
-          <input name="original_name" maxLength={limits.name} readOnly={busy} defaultValue={item?.original_name ?? ''} />
+          <input name="original_name" maxLength={limits.name} readOnly={busy} defaultValue={item.original_name ?? ''} />
         </label>
         <label>Description (optional)
-          <textarea name="description" rows={2} maxLength={limits.description} readOnly={busy} defaultValue={item?.description ?? ''} />
+          <textarea name="description" rows={2} maxLength={limits.description} readOnly={busy} defaultValue={item.description ?? ''} />
         </label>
-        <QuantityFields initial={item?.quantities ?? []} busy={busy} />
+        <QuantityFields initial={item.quantities} busy={busy} />
         {error && <p role="alert">{error}</p>}
       </Form>}
     </Dialog>

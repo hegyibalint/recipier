@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, test, vi } from 'vitest';
 import { navigation, renderWithRouter } from '../../lib/test-support/router';
 import { planningRequest } from '../../lib/planning/api.client';
@@ -14,7 +16,10 @@ function load(query = '') {
 }
 
 function render(loaderData: unknown, actionData?: unknown) {
-  return renderWithRouter(createElement(ShoppingList, { loaderData, actionData } as Parameters<typeof ShoppingList>[0]), '/shopping-list');
+  const router = createMemoryRouter([{ path: '/shopping-list',
+    element: createElement(ShoppingList, { loaderData, actionData } as Parameters<typeof ShoppingList>[0]),
+  }], { initialEntries: ['/shopping-list'] });
+  return renderToStaticMarkup(createElement(RouterProvider, { router }));
 }
 
 const plannedRequests = () => vi.mocked(planningRequest).mock.calls.filter(([path]) => path === 'shopping-list');
@@ -140,20 +145,25 @@ test('preserves login redirects and does not display a failed load as empty', as
 
 const extra = {
   id: '00000000-0000-4000-8000-000000000012', name: 'Ice', original_name: '氷', description: 'For drinks',
+  amount_text: null,
   quantities: [{ amount: 2, unit: 'bags' }, { amount: 500, unit: 'g' }],
 };
+const diapers = {
+  id: '00000000-0000-4000-8000-000000000013', name: 'Diapers', amount_text: 'a big pack',
+  original_name: null, description: null, quantities: [],
+};
 
-test('extra ingredients load independently of the selected range and planned ingredients', async () => {
+test('other shopping items load independently of the selected range and planned ingredients', async () => {
   vi.mocked(planningRequest).mockImplementation(async path => path === 'shopping-list-extras'
-    ? Response.json({ items: [extra] }) : new Response(null, { status: 502 }));
+    ? Response.json({ items: [extra, diapers] }) : new Response(null, { status: 502 }));
   for (const query of ['?mode=days&days=1', '?mode=next-week', '?mode=all', '?mode=days&days=0']) {
     const html = render(await load(query));
-    assert.match(html, /Extra ingredients/);
+    assert.match(html, /Other things to buy/);
     assert.match(html, /<strong>Ice<\/strong> \(氷\).*For drinks/);
     assert.match(html, /2 bags \+ 500 g/);
     assert.match(html, /<button(?=[^>]*aria-label="Remove Ice")(?=[^>]*aria-haspopup="dialog")(?=[^>]*class="button ghost icon")[^>]*><svg[^>]*aria-hidden="true"/);
     assert.match(html, /<button(?=[^>]*aria-label="Edit Ice")(?=[^>]*aria-haspopup="dialog")(?=[^>]*class="button ghost icon")[^>]*><svg[^>]*aria-hidden="true"/);
-    assert.match(html, /aria-haspopup="dialog"[^>]*>Add extra ingredient/);
+    assert.match(html, /<strong>Diapers<\/strong>.*>a big pack<\/span>/);
     assert.match(html, /name="id" value="00000000-0000-4000-8000-000000000012"/);
   }
   assert.deepEqual(vi.mocked(planningRequest).mock.calls.filter(([path]) => path === 'shopping-list-extras'),
@@ -165,21 +175,25 @@ test('an extras load failure does not mask the planned list or look like an empt
     .mockResolvedValueOnce(new Response(null, { status: 502 }));
   const html = render(await load());
   assert.match(html, /No ingredients found for these dates/);
-  assert.match(html, /role="alert">Could not load your extra ingredients/);
-  assert.doesNotMatch(html, /No extra ingredients yet/);
+  assert.match(html, /role="alert">Could not load your other items/);
+  assert.doesNotMatch(html, /No other items yet/);
 });
 
-test('the shared add/edit dialog includes the structured fields and prefills existing quantities', () => {
-  const renderDialog = (item?: typeof extra) => renderWithRouter(createElement(ExtraIngredientEditor,
+test('quick add is inline with a required name and an optional text amount', async () => {
+  const html = render(await load());
+  assert.match(html, /<form[^>]*><input type="hidden" name="intent" value="add"\/>/);
+  assert.match(html, /<label>What<input(?=[^>]*required)(?=[^>]*name="name")[^>]*>/);
+  assert.match(html, /<label>How much \(optional\)<input(?![^>]*(?:required|type="number"))[^>]*name="amount_text"/);
+  assert.match(html, /<button[^>]*type="submit"[^>]*>Add<\/button>/);
+  assert.doesNotMatch(html, /name="amount"/);
+});
+
+test('the edit dialog prefills free-form amounts and existing structured quantities', () => {
+  const renderDialog = (item: typeof extra | typeof diapers) => renderWithRouter(createElement(ExtraIngredientEditor,
     { item, open: true, busy: false, onClose() {} }), '/shopping-list');
-  const add = renderDialog();
-  assert.match(add, /name="intent" value="add"/);
-  assert.match(add, /name="name"/);
-  assert.match(add, /name="original_name"/);
-  assert.match(add, /name="description"/);
-  assert.match(add, /Add quantity/);
-  assert.doesNotMatch(add, /name="amount"/);
+  assert.match(renderDialog(diapers), /name="amount_text" value="a big pack"/);
   const edit = renderDialog(extra);
+  assert.match(edit, /Edit item/);
   assert.match(edit, /name="intent" value="edit"/);
   assert.match(edit, /name="name" value="Ice"/);
   assert.match(edit, /name="original_name" value="氷"/);
@@ -199,32 +213,36 @@ function change(fields: Record<string, string>, quantities: [string, string][] =
   return clientAction({ request });
 }
 
-test('adds and edits structured ingredients, then removes by id', async () => {
-  vi.mocked(planningRequest).mockResolvedValueOnce(Response.json(extra, { status: 201 }))
-    .mockResolvedValueOnce(Response.json(extra)).mockResolvedValueOnce(new Response(null, { status: 204 }));
-  const { id, ...input } = extra;
-  const added = await change({ intent: 'add', name: ' Ice ', original_name: ' 氷 ', description: ' For drinks ' }, [['2', ' bags '], ['500', 'g']]);
-  assert.deepEqual(added, { message: 'Ingredient added.' });
-  assert.deepEqual(await change({ intent: 'edit', id, name: 'Ice' }, [['3', '']]), { message: 'Ingredient updated.' });
-  assert.deepEqual(await change({ intent: 'delete', id }), { message: 'Ingredient removed.' });
-  assert.deepEqual(vi.mocked(planningRequest).mock.calls, [
-    ['shopping-list-extras', { method: 'POST', body: JSON.stringify(input) }],
-    ['shopping-list-extras', { method: 'PATCH', body: JSON.stringify({ name: 'Ice', quantities: [{ amount: 3, unit: null }], id }) }],
-    ['shopping-list-extras', { method: 'DELETE', body: JSON.stringify({ id }) }],
+test('adds and edits shopping items, then removes by id', async () => {
+  vi.mocked(planningRequest).mockResolvedValueOnce(Response.json(diapers, { status: 201 }))
+    .mockResolvedValueOnce(Response.json({}, { status: 201 }))
+    .mockResolvedValueOnce(Response.json(diapers)).mockResolvedValueOnce(new Response(null, { status: 204 }));
+  const { id } = diapers;
+  const added = await change({ intent: 'add', name: ' Diapers ', amount_text: ' a big pack ' });
+  assert.deepEqual(added, { message: 'Item added.' });
+  assert.deepEqual(await change({ intent: 'add', name: 'Pan', amount_text: ' ' }), { message: 'Item added.' });
+  assert.deepEqual(await change({ intent: 'edit', id, name: 'Diapers', amount_text: '2 × large packs' }), { message: 'Item updated.' });
+  assert.deepEqual(await change({ intent: 'delete', id }), { message: 'Item removed.' });
+  assert.deepEqual(vi.mocked(planningRequest).mock.calls.map(([path, init]) => [path, init?.method, JSON.parse(String(init?.body))]), [
+    ['shopping-list-extras', 'POST', { name: 'Diapers', amount_text: 'a big pack' }],
+    ['shopping-list-extras', 'POST', { name: 'Pan' }],
+    ['shopping-list-extras', 'PATCH', { id, name: 'Diapers', amount_text: '2 × large packs', quantities: [] }],
+    ['shopping-list-extras', 'DELETE', { id }],
   ]);
 });
 
-test('invalid extra ingredients are not sent, and failed writes are shown as errors', async () => {
+test('invalid shopping items are not sent, and failed writes are shown as errors', async () => {
   for (const name of ['  ', 'ice\nlemons', 'a'.repeat(201)]) {
     assert.match(JSON.stringify(await change({ intent: 'add', name })), /Enter a name/);
   }
+  assert.match(JSON.stringify(await change({ intent: 'add', name: 'Ice', amount_text: 'a'.repeat(201) })), /200 characters/);
   for (const amount of ['', '0', '-1', 'Infinity']) {
-    assert.match(JSON.stringify(await change({ intent: 'add', name: 'Ice' }, [[amount, 'bags']])), /positive number/);
+    assert.match(JSON.stringify(await change({ intent: 'edit', id: extra.id, name: 'Ice' }, [[amount, 'bags']])), /must be positive/);
   }
-  assert.deepEqual(await change({ intent: 'delete', id: 'invalid' }), { error: 'This extra ingredient isn’t available.' });
+  assert.deepEqual(await change({ intent: 'delete', id: 'invalid' }), { error: 'This item isn’t available.' });
   assert.equal(vi.mocked(planningRequest).mock.calls.length, 0);
 
   vi.mocked(planningRequest).mockRejectedValueOnce(new Error('offline'));
   const result = await change({ intent: 'add', name: extra.name });
-  assert.match(render(await load(), result), /role="alert">Could not add the ingredient/);
+  assert.match(render(await load(), result), /role="alert">Could not add the item/);
 });

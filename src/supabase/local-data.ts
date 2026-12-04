@@ -172,6 +172,7 @@ export const localShoppingExtras: ExtraIngredient[] = [
   {
     id: '94000000-0000-4000-8000-000000000001',
     name: 'Sparkling water',
+    amount_text: null,
     original_name: null,
     description: 'For the weekend',
     quantities: [{ amount: 2, unit: 'bottles' }],
@@ -179,6 +180,7 @@ export const localShoppingExtras: ExtraIngredient[] = [
   {
     id: '94000000-0000-4000-8000-000000000002',
     name: 'Mandarins',
+    amount_text: null,
     original_name: null,
     description: null,
     quantities: [{ amount: 6, unit: null }],
@@ -186,8 +188,17 @@ export const localShoppingExtras: ExtraIngredient[] = [
   {
     id: '94000000-0000-4000-8000-000000000003',
     name: 'Roasted seaweed',
+    amount_text: null,
     original_name: '焼き海苔',
     description: 'Snack packs',
+    quantities: [],
+  },
+  {
+    id: '94000000-0000-4000-8000-000000000004',
+    name: 'Dish soap',
+    amount_text: 'a big refill bottle',
+    original_name: null,
+    description: null,
     quantities: [],
   },
 ];
