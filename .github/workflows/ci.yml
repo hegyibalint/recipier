@@ -37,6 +37,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm test
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm run test:browser
 
   database:
     name: Database

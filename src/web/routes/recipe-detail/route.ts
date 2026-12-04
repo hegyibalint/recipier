@@ -1,6 +1,6 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
-import { pageRoute } from '../../lib/page-data';
-import { deleteRecipe, loadRecipe, renameRecipe } from '../../lib/recipes/store.client';
+import { pageRoute } from '../../lib/page-route';
+import { deleteRecipe, loadRecipe, renameRecipe } from '../../lib/recipes/repository';
 import View, { HydrateFallback } from './page';
 
 export function clientLoader({ params }: Pick<LoaderFunctionArgs, 'params'>) {

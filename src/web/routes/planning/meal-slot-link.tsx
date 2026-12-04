@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
 import type { PlanEntry } from '../../lib/planning/entries.client';
 import type { Mealtime } from '../../lib/planning/mealtimes.client';
-import styles from './plan-slot.module.css';
+import styles from './meal-slot-link.module.css';
 
-export function PlanSlot({ day, meal, entries, recipeNames }: {
+export function MealSlotLink({ day, meal, entries, recipeNames }: {
   day: string;
   meal: Mealtime;
   entries: PlanEntry[];

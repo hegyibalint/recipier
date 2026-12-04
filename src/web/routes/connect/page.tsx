@@ -1,5 +1,5 @@
 import { Form, useNavigation } from 'react-router';
-import type { PageProps } from '../../lib/page-data';
+import type { PageProps } from '../../lib/page-route';
 import type { clientAction, clientLoader } from './route';
 import styles from './styles.module.css';
 

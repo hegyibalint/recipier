@@ -8,7 +8,7 @@ import { workspaceRoutes } from './route';
 vi.mock('../../lib/auth/session.client', () => ({ allowedUser: async () => ({ id: 'user' }) }));
 vi.mock('../../lib/auth/supabase.client', () => ({ supabase: {} }));
 vi.mock('../../lib/planning/overview.client', () => ({ loadPlanning: vi.fn() }));
-vi.mock('../../lib/recipes/store.client', () => ({
+vi.mock('../../lib/recipes/repository', () => ({
   recipeLimit: 50,
   loadRecipes: async () => ({ recipes: [] }),
   loadRecipe: vi.fn(),

@@ -1,4 +1,4 @@
-import type { RecipeRow } from '../recipes/store.client.ts';
+import type { RecipeRow } from '../recipes/repository';
 import type { Recipe } from '@recipier/common/recipes/schema';
 
 export const id = '12345678-1234-4234-8234-123456789abc';

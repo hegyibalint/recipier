@@ -1,7 +1,7 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import type { ShoppingRange } from '@recipier/common/planning/schema';
 import { shoppingListSchema, shoppingListWithContributions } from '@recipier/common/planning/shopping-list';
-import { pageRoute } from '../../lib/page-data';
+import { pageRoute } from '../../lib/page-route';
 import { planningRequest } from '../../lib/planning/api.client';
 import { changeExtras, loadExtras } from './extras.client';
 import View, { HydrateFallback } from './page';

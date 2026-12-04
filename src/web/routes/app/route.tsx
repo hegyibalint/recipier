@@ -1,5 +1,4 @@
 import { Outlet, redirectDocument, ScrollRestoration, useMatches, type RouteObject } from 'react-router';
-import { AppShell } from '../../components/app-shell';
 import { allowedUser } from '../../lib/auth/session.client';
 import { logoutRoute } from '../logout/route';
 import { mealSlotRoute } from '../meal-slot/route';
@@ -7,6 +6,7 @@ import { planningRoute } from '../planning/route';
 import { recipeDetailRoute } from '../recipe-detail/route';
 import { recipesRoute } from '../recipes/route';
 import { shoppingListRoute } from '../shopping-list/route';
+import { AppShell } from './app-shell';
 
 export function workspaceRoutes(): RouteObject[] {
   return [{

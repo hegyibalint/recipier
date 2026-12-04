@@ -5,7 +5,7 @@ import { Stepper } from '../../components/stepper';
 import { RecipeContents } from './recipe-contents';
 import { EditableTitle } from './editable-title';
 import type { clientAction, clientLoader } from './route';
-import type { PageProps } from '../../lib/page-data';
+import type { PageProps } from '../../lib/page-route';
 import styles from './styles.module.css';
 
 export function HydrateFallback() {

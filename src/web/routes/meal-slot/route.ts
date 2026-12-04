@@ -1,7 +1,7 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import { z } from 'zod';
 import { dateSchema, idSchema } from '@recipier/common/planning/schema';
-import { pageRoute } from '../../lib/page-data';
+import { pageRoute } from '../../lib/page-route';
 import { shiftDate } from '../../lib/planning/calendar';
 import { addEntry, loadEntries, removeEntry, type PlanEntry } from '../../lib/planning/entries.client';
 import type { Mealtime } from '../../lib/planning/mealtimes.client';

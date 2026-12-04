@@ -18,9 +18,11 @@
     "test:unit": "vitest run",
     "test:watch": "vitest",
     "test:build": "node tests/smoke-build.mjs",
+    "test:browser": "playwright test --config tests/browser/playwright.config.ts",
     "deploy": "pnpm run build && pnpm -C src/api run deploy"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@recipier/common": "workspace:*",
     "@types/node": "^24",
     "typescript": "^5.9.3",

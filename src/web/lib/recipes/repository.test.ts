@@ -4,7 +4,7 @@ import { test, vi } from 'vitest';
 import { document, id, row } from '../test-support/recipes.ts';
 import { allowedUser } from '../auth/session.client.ts';
 import { supabase } from '../auth/supabase.client.ts';
-import { loadRecipe, deleteRecipe, renameRecipe } from './store.client.ts';
+import { loadRecipe, deleteRecipe, renameRecipe } from './repository';
 
 vi.mock('../auth/session.client.ts', () => ({
   allowedUser: vi.fn(),

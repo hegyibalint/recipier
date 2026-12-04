@@ -3,11 +3,11 @@ import { createElement } from 'react';
 import { test, vi } from 'vitest';
 import { renderWithRouter } from '../../lib/test-support/router.tsx';
 import { document, row } from '../../lib/test-support/recipes.ts';
-import type { RecipeRow } from '../../lib/recipes/store.client.ts';
+import type { RecipeRow } from '../../lib/recipes/repository';
 import Recipes from './page';
 
 vi.mock('../../lib/auth/session.client.ts', () => ({ errorMessage: vi.fn(), signOut: vi.fn() }));
-vi.mock('../../lib/recipes/store.client.ts', () => ({ loadRecipes: vi.fn(), recipeLimit: 50 }));
+vi.mock('../../lib/recipes/repository', () => ({ loadRecipes: vi.fn(), recipeLimit: 50 }));
 
 function renderCards(recipes: RecipeRow[], path = '/') {
   return renderWithRouter(createElement(Recipes, { loaderData: { recipes } }), path);

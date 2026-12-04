@@ -1,7 +1,7 @@
 import { redirectDocument, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
 import { authorizationId } from '../../lib/auth/consent';
 import { allowedUser, errorMessage, signIn } from '../../lib/auth/session.client';
-import { pageRoute } from '../../lib/page-data';
+import { pageRoute } from '../../lib/page-route';
 import View, { HydrateFallback } from './page';
 
 export async function clientLoader({ request }: Pick<LoaderFunctionArgs, 'request'>) {

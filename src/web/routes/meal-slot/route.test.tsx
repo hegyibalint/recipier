@@ -4,7 +4,7 @@ import { test, vi } from 'vitest';
 import { navigation, renderWithRouter } from '../../lib/test-support/router';
 import { addEntry, loadEntries, removeEntry } from '../../lib/planning/entries.client';
 import { loadPlanning } from '../../lib/planning/overview.client';
-import MealSlot, { HydrateFallback } from './page';
+import MealSlotPage, { HydrateFallback } from './page';
 import { clientAction, clientLoader } from './route';
 
 vi.mock('../../lib/planning/overview.client', () => ({ loadPlanning: vi.fn() }));
@@ -18,7 +18,7 @@ const recipe = { id: recipeId, title: 'Garlic soup', subtitle: 'A comforting bow
 const entry = { id: entryId, date: params.date, mealtime_id: mealId, recipe_id: recipeId, multiplier: 1, created_at: '' };
 const data = { date: params.date, meal, entries: [], recipes: [recipe], error: undefined, notFound: false };
 function render(loaderData: unknown = data, actionData?: unknown) {
-  return renderWithRouter(createElement(MealSlot, { loaderData, actionData } as Parameters<typeof MealSlot>[0]), `/planning/${params.date}/${mealId}`);
+  return renderWithRouter(createElement(MealSlotPage, { loaderData, actionData } as Parameters<typeof MealSlotPage>[0]), `/planning/${params.date}/${mealId}`);
 }
 function load(routeParams: unknown = params) {
   return clientLoader({ params: routeParams } as Parameters<typeof clientLoader>[0]);

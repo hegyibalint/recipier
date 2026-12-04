@@ -1,5 +1,5 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs, ShouldRevalidateFunctionArgs } from 'react-router';
-import { pageRoute } from '../../lib/page-data';
+import { pageRoute } from '../../lib/page-route';
 import { calendarWeek, localDate, shiftDate } from '../../lib/planning/calendar';
 import { deleteMealtime, reorderMealtimes, saveMealtime } from '../../lib/planning/mealtimes.client';
 import { loadPlanning } from '../../lib/planning/overview.client';

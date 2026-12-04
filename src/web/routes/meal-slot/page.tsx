@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigation, useRevalidator } from 'react-router';
 import { calendarDate, calendarWeek } from '../../lib/planning/calendar';
 import type { clientAction, clientLoader } from './route';
-import type { PageProps } from '../../lib/page-data';
+import type { PageProps } from '../../lib/page-route';
 import { AssignedRecipes } from './assigned-recipes';
 import { RecipePicker } from './recipe-picker';
 import styles from './styles.module.css';
@@ -14,7 +14,7 @@ export function HydrateFallback() {
   return <><h1 className="page-title">Meal slot</h1><p role="status">Loading your meal slot…</p></>;
 }
 
-export default function MealSlot({ loaderData, actionData }: PageProps<typeof clientLoader, typeof clientAction>) {
+export default function MealSlotPage({ loaderData, actionData }: PageProps<typeof clientLoader, typeof clientAction>) {
   // Keep the search draft on the page while a submission revalidates the slot.
   const [query, setQuery] = useState('');
   const navigation = useNavigation();

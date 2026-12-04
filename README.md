@@ -48,12 +48,3 @@ and MCP endpoint on the same origin.
    [MCP setup guide](docs/mcp.md#self-hosted-mcp-setup) to
    register the callback and make the token audience match your Worker’s `/mcp`
    URL.
-
-## Find the code
-
-- [`src/web/`](src/web/) — pages in `routes/`, each with its HTML, JSX, styles, and tests. Shared UI lives in `components/` and shared browser logic in `lib/`.
-- [`src/api/`](src/api/) — Worker, HTTP routes, domain services, and MCP tools.
-- [`src/common/`](src/common/) — schemas, types, and pure helpers shared by the web and API.
-- [`src/supabase/`](src/supabase/) — database migrations, access policies, and SQL tests.
-- [`tests/`](tests/) — cross-project checks and shared test fixtures.
-- [`docs/`](docs/) — setup guides and specifications.

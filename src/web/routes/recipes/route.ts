@@ -1,5 +1,5 @@
-import { pageRoute } from '../../lib/page-data';
-import { loadRecipes } from '../../lib/recipes/store.client';
+import { pageRoute } from '../../lib/page-route';
+import { loadRecipes } from '../../lib/recipes/repository';
 import View, { HydrateFallback } from './page';
 
 export function clientLoader() {

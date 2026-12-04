@@ -4,11 +4,11 @@ import { test, vi } from 'vitest';
 import { navigation, renderWithRouter } from '../../lib/test-support/router.tsx';
 import { document, id, row } from '../../lib/test-support/recipes.ts';
 import * as router from 'react-router';
-import { deleteRecipe, renameRecipe } from '../../lib/recipes/store.client.ts';
+import { deleteRecipe, renameRecipe } from '../../lib/recipes/repository';
 import Recipe, { HydrateFallback } from './page';
 import { clientAction } from './route';
 
-vi.mock('../../lib/recipes/store.client.ts', () => ({ loadRecipe: vi.fn(), deleteRecipe: vi.fn(), renameRecipe: vi.fn() }));
+vi.mock('../../lib/recipes/repository', () => ({ loadRecipe: vi.fn(), deleteRecipe: vi.fn(), renameRecipe: vi.fn() }));
 
 type Options = {
   navigation?: { state: typeof navigation.state; formData?: FormData };

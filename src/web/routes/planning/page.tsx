@@ -8,7 +8,7 @@ import type { clientAction, clientLoader } from './route';
 import { MealtimeEditor } from './mealtime-controls';
 import { WeekCalendar } from './week-calendar';
 import controls from './mealtime-controls.module.css';
-import type { PageProps } from '../../lib/page-data';
+import type { PageProps } from '../../lib/page-route';
 import styles from './styles.module.css';
 
 export function HydrateFallback() {

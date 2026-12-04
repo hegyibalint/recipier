@@ -4,7 +4,7 @@ import type { RecipeChoice } from '../../lib/recipes/choices.client';
 import type { MealtimeWithUsage } from '../../lib/planning/mealtimes.client';
 import { calendarDate, type CalendarWeek } from '../../lib/planning/calendar';
 import { MealtimeControls } from './mealtime-controls';
-import { PlanSlot } from './plan-slot';
+import { MealSlotLink } from './meal-slot-link';
 import styles from './week-calendar.module.css';
 
 const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'short', timeZone: 'UTC' });
@@ -72,7 +72,7 @@ export function WeekCalendar({ week, today, mealtimes, entries, recipes, rowEdit
             </div>
             {week.days.map(day => (
               <div key={day} className={styles.dayCell} role="cell" data-selected={day === selectedDay}>
-                <PlanSlot day={day} meal={meal} entries={slots.get(`${day}/${meal.id}`) ?? []} recipeNames={recipeNames} />
+                <MealSlotLink day={day} meal={meal} entries={slots.get(`${day}/${meal.id}`) ?? []} recipeNames={recipeNames} />
               </div>
             ))}
           </div>

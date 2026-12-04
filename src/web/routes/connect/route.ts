@@ -1,5 +1,5 @@
 import { redirectDocument, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
-import { pageRoute } from '../../lib/page-data';
+import { pageRoute } from '../../lib/page-route';
 import { loadConsentPage, submitConsent } from './consent.client';
 import View, { HydrateFallback } from './page';
 

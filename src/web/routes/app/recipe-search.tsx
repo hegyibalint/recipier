@@ -1,9 +1,9 @@
 import { useId, useRef, useState } from 'react';
 import { Form, useSearchParams } from 'react-router';
-import { Button } from './button';
-import { Card } from './card';
-import { Dialog } from './dialog';
-import { SearchIcon } from './search-icon';
+import { Button } from '../../components/button';
+import { Card } from '../../components/card';
+import { Dialog } from '../../components/dialog';
+import { SearchIcon } from '../../components/search-icon';
 import styles from './recipe-search.module.css';
 
 export function RecipeSearch() {

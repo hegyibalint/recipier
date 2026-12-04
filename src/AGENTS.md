@@ -2,13 +2,6 @@
 
 ## Routing
 
-- Keep each page's HTML, JSX, styles, and tests in its folder under `web/routes/`.
-  List the HTML entries explicitly in `web/vite.config.ts`.
-- Use `web/public/_redirects` to map public URLs to the built page documents.
-  Keep each page's client route consistent with its public URL.
-- Use ordinary `<a>` links between documents. React Router's client data router
-  handles in-page forms and revalidation only; use `redirectDocument` to cross
-  to another document from a loader or action.
 - Dispatch API paths explicitly in `api/worker.ts`. Keep method handling and
   route-specific code in `api/routes/`, independent of React Router.
 

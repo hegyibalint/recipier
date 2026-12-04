@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router';
 import { Card } from '../../components/card';
-import { recipeLimit, type RecipeRow } from '../../lib/recipes/store.client';
-import type { PageProps } from '../../lib/page-data';
+import type { PageProps } from '../../lib/page-route';
+import { recipeLimit, type RecipeRow } from '../../lib/recipes/repository';
 import styles from './styles.module.css';
 import type { clientLoader } from './route';
 

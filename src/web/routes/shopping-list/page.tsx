@@ -8,7 +8,7 @@ import type { clientAction, clientLoader } from './route';
 import { ShoppingExtras } from './extras';
 import { Quantities } from './quantities';
 import { maxShoppingDays, type ShoppingMode } from './range';
-import type { PageProps } from '../../lib/page-data';
+import type { PageProps } from '../../lib/page-route';
 import styles from './styles.module.css';
 
 const formatDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
