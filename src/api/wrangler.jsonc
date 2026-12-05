@@ -9,7 +9,11 @@
     "head_sampling_rate": 1,
     "redact_query_string": true,
     "logs": {
+      "enabled": true,
       "invocation_logs": true
+    },
+    "traces": {
+      "enabled": false
     }
   },
   "assets": {
