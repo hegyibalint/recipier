@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { test } from 'vitest';
-import { config, resource, mockMcp, token, rpc, readRpc } from '../../../test-support/mcp.ts';
+import { owner, resource, mockMcp, token, rpc, readRpc } from '../../../test-support/mcp.ts';
 import { example } from '../../../../../tests/fixtures/recipe-example.ts';
 
 const recipeId = '143e33aa-dcb8-489b-b7b4-d7f1fc21ae3f';
@@ -18,7 +18,7 @@ test('MCP reads a snapshot, saves the next version, and refetches after a confli
       assert.equal(request.headers.get('Authorization'), 'Bearer ' + bearer);
       if (request.method === 'GET') {
         assert.equal(url.searchParams.get('id'), `eq.${recipeId}`);
-        assert.equal(url.searchParams.get('user_id'), `eq.${config.userId}`);
+        assert.equal(url.searchParams.get('user_id'), `eq.${owner}`);
         assert.equal(url.searchParams.get('select'), 'id,version,document');
         return Response.json([{ id: recipeId, version: current.version, document: current.recipe }]);
       }

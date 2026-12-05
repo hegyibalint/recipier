@@ -3,7 +3,6 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 type AuthConfig = {
   issuer: string;
   audience: string;
-  userId: string;
   clientId: string;
 };
 
@@ -12,7 +11,7 @@ type Authentication =
   | { kind: 'unauthorized' }
   | { kind: 'forbidden' };
 
-export function createMcpAuthenticator({ issuer, audience, userId, clientId }: AuthConfig) {
+export function createMcpAuthenticator({ issuer, audience, clientId }: AuthConfig) {
   // Cache public signing keys only. Verify credentials on every request.
   const keys = createRemoteJWKSet(new URL(issuer + '/.well-known/jwks.json'), { timeoutDuration: 10_000 });
 
@@ -31,8 +30,8 @@ export function createMcpAuthenticator({ issuer, audience, userId, clientId }: A
     }
 
     // jose accepts arrays containing the requested audience; MCP requires this exact audience.
-    if (claims.aud !== audience || claims.role !== 'authenticated') return { kind: 'unauthorized' };
-    if (claims.sub !== userId || claims.client_id !== clientId) return { kind: 'forbidden' };
+    if (claims.aud !== audience || claims.role !== 'authenticated' || !claims.sub) return { kind: 'unauthorized' };
+    if (claims.is_anonymous === true || claims.client_id !== clientId) return { kind: 'forbidden' };
     return { kind: 'authenticated', token, userId: claims.sub };
   };
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { test } from 'vitest';
-import { config, resource, frontend, mockMcp, token, rpc, readRpc } from '../../../test-support/mcp.ts';
+import { config, owner, resource, frontend, mockMcp, token, rpc, readRpc } from '../../../test-support/mcp.ts';
 import { example } from '../../../../../tests/fixtures/recipe-example.ts';
 import { recipeJsonSchema } from '@recipier/common/recipes/schema';
 
@@ -98,7 +98,7 @@ test('official MCP client receives recipe metadata and saves as the verified use
     assert.equal(inserts[0].headers.get('apikey'), 'sb_publishable_test');
     assert.equal(inserts[0].headers.get('Authorization'), 'Bearer ' + bearer);
     assert.ok(example.subtitle, 'The SDK call must exercise subtitle support.');
-    assert.deepEqual(await inserts[0].json(), { user_id: config.userId, document: example });
+    assert.deepEqual(await inserts[0].json(), { user_id: owner, document: example });
     assert.ok(!JSON.stringify(saved).includes(bearer));
   } finally {
     await client.close();
@@ -151,7 +151,7 @@ test('recipe saves require title, subtitle, and description before storage', asy
   assert.equal(inserts, 0);
 });
 
-test('recipe writes retain the same user, client, audience and origin checks', async () => {
+test('recipe writes reject anonymous sessions and check client, audience, and origin', async () => {
   let inserts = 0;
   const storageHandle = mockMcp({
     storage: () => {
@@ -160,7 +160,7 @@ test('recipe writes retain the same user, client, audience and origin checks', a
     },
   });
   for (const [claims, status] of [
-    [{ sub: 'other-user' }, 403], [{ client_id: 'other-client' }, 403],
+    [{ is_anonymous: true }, 403], [{ client_id: 'other-client' }, 403],
     [{ aud: 'authenticated' }, 401], [{ exp: 1 }, 401],
   ] as const) {
     const response = await storageHandle(rpc('tools/call', await token(claims), { name: 'create_recipe', arguments: example }));

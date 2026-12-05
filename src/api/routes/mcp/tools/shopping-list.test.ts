@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { test } from 'vitest';
-import { config, resource, mockMcp, token, rpc, readRpc } from '../../../test-support/mcp.ts';
+import { owner, resource, mockMcp, token, rpc, readRpc } from '../../../test-support/mcp.ts';
 
 const range = { from: '2026-11-09', to: '2026-11-16' };
 const recipe = {
@@ -62,7 +62,7 @@ test('the MCP client reads grouped ingredients across every page with the caller
       const url = new URL(request.url);
       assert.equal(request.method, 'GET');
       assert.equal(url.pathname, '/rest/v1/meal_plan_entries');
-      assert.equal(url.searchParams.get('user_id'), 'eq.' + config.userId);
+      assert.equal(url.searchParams.get('user_id'), 'eq.' + owner);
       assert.deepEqual(url.searchParams.getAll('date'), ['gte.' + range.from, 'lt.' + range.to]);
       assert.equal(url.searchParams.get('offset'), String(index));
       assert.equal(request.headers.get('Authorization'), 'Bearer ' + bearer);

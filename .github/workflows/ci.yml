@@ -24,7 +24,6 @@ jobs:
     env:
       SUPABASE_URL: https://ci.supabase.co
       SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
-      DEMO_USER_ID: '00000000-0000-4000-8000-000000000001'
       MCP_CLIENT_ID: '00000000-0000-4000-8000-000000000002'
       MCP_RESOURCE_URL: https://ci.example/mcp
     steps:

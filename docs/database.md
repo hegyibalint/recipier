@@ -24,6 +24,8 @@ pnpm -C src/supabase run cli db push --remote --dry-run
 pnpm -C src/supabase run cli db push --remote
 ```
 
-Review the dry run before applying it. Create an application user in Supabase
-Auth and set `DEMO_USER_ID` to that user's UUID. For ChatGPT integration, configure
+Review the dry run before applying it. Disable public sign-ups and anonymous
+sign-ins in Supabase Auth, then provision application accounts with email and
+password credentials. Any non-anonymous account in the project can sign in;
+row-level security isolates each user's data. For ChatGPT integration, configure
 your own client and resource as described in [MCP setup](mcp.md#self-hosted-mcp-setup).

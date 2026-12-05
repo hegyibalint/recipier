@@ -36,8 +36,8 @@ async function dispatch(
   const corsResponse = checkCors(request.method, origin);
   if (corsResponse) return corsResponse;
 
-  // Require a configured endpoint and a bearer token for its allowed user and client.
-  if (!config.userId || !config.clientId || !config.publishableKey) return notConfigured();
+  // Require a bearer token from the configured OAuth client.
+  if (!config.clientId || !config.publishableKey) return notConfigured();
   const auth = await authenticate(request.headers.get('Authorization'));
   if (auth.kind === 'unauthorized') {
     return new Response('A valid MCP OAuth access token is required.', {
@@ -62,7 +62,7 @@ function configure() {
   const config = mcpConfig();
   const { issuer, resource, frontend, metadata } = mcpEndpoints(config);
   const authenticate = createMcpAuthenticator({
-    issuer, audience: resource, userId: config.userId, clientId: config.clientId,
+    issuer, audience: resource, clientId: config.clientId,
   });
   return { config, authenticate, frontend, metadata };
 }

@@ -1,7 +1,7 @@
 import { redirectDocument } from 'react-router';
 import { authorizationId, callbackUrl, checkConsent } from '../../lib/auth/consent';
 import { allowedUser, errorMessage, signOut } from '../../lib/auth/session.client';
-import { clientId, supabase, userId } from '../../lib/auth/supabase.client';
+import { clientId, supabase } from '../../lib/auth/supabase.client';
 
 type ConsentPage = {
   signedIn: boolean;
@@ -14,12 +14,12 @@ type ActionResult = { error?: string; message?: string; revoked?: boolean };
 export async function loadConsentPage(search: string): Promise<ConsentPage | Response> {
   let signedIn = false;
   try {
+    if (!clientId) throw new Error('ChatGPT access is not configured.');
+
     // Resolve the browser session before looking up the OAuth request.
-    if (!userId || !clientId) {
-      throw new Error('Set DEMO_USER_ID and MCP_CLIENT_ID, then rebuild this app.');
-    }
     const id = authorizationId(search);
-    if (!await allowedUser()) return { signedIn };
+    const user = await allowedUser();
+    if (!user) return { signedIn };
 
     signedIn = true;
     if (!id) return { signedIn };
@@ -32,8 +32,8 @@ export async function loadConsentPage(search: string): Promise<ConsentPage | Res
     }
     if ('redirect_url' in data) return redirectDocument(callbackUrl(data.redirect_url));
 
-    // Only show consent details for the configured user and client.
-    checkConsent(data, userId, clientId);
+    // Only show consent details for the signed-in user and configured client.
+    checkConsent(data, user.id, clientId);
     return {
       signedIn,
       authorization: {

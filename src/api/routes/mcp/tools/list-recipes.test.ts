@@ -20,7 +20,8 @@ test('list_recipes advertises no arguments and read-only, idempotent annotations
 });
 
 test('official MCP client lists summaries with the verified caller JWT and ownership filter', async () => {
-  const bearer = await token();
+  const subject = '00000000-0000-4000-8000-000000000002';
+  const bearer = await token({ sub: subject });
   const reads: Request[] = [];
   const storageHandle = mockMcp({
     storage: async (input, init) => {
@@ -46,7 +47,7 @@ test('official MCP client lists summaries with the verified caller JWT and owner
     const url = new URL(request.url);
     assert.equal(request.method, 'GET');
     assert.equal(url.pathname, '/rest/v1/recipes');
-    assert.equal(url.searchParams.get('user_id'), 'eq.' + config.userId);
+    assert.equal(url.searchParams.get('user_id'), 'eq.' + subject);
     assert.equal(url.searchParams.get('select'), 'recipe_id:id,title:document->>title,subtitle:document->>subtitle');
     assert.equal(request.headers.get('Authorization'), 'Bearer ' + bearer);
     assert.equal(request.headers.get('apikey'), config.publishableKey);
@@ -102,7 +103,7 @@ test('list failures never masquerade as empty collections or expose storage deta
   }
 });
 
-test('listing retains user, client, audience, expiry, and origin authentication checks', async () => {
+test('listing rejects anonymous sessions and checks client, audience, expiry, and origin', async () => {
   let reads = 0;
   const storageHandle = mockMcp({
     storage: async () => {
@@ -111,7 +112,7 @@ test('listing retains user, client, audience, expiry, and origin authentication 
     },
   });
   for (const [claims, status] of [
-    [{ sub: 'other-user' }, 403], [{ client_id: 'other-client' }, 403],
+    [{ is_anonymous: true }, 403], [{ client_id: 'other-client' }, 403],
     [{ aud: 'authenticated' }, 401], [{ exp: 1 }, 401],
   ] as const) {
     const response = await storageHandle(rpc('tools/call', await token(claims), { name: 'list_recipes', arguments: {} }));

@@ -4,7 +4,6 @@ import { allowedUser, signIn } from './session.client';
 import { supabase } from './supabase.client';
 
 vi.mock('./supabase.client', () => ({
-  userId: 'local-user',
   supabase: { auth: { getUser: vi.fn(), signInWithPassword: vi.fn(), signOut: vi.fn() } },
 }));
 
@@ -29,8 +28,17 @@ test('reports session verification failures', async () => {
   await expect(allowedUser()).rejects.toThrow('Could not verify your session');
 });
 
-test('signs out an account that is not allowed', async () => {
-  vi.mocked(supabase.auth.getUser).mockResolvedValue({ data: { user: { id: 'other' } }, error: null } as never);
+test('accepts different provisioned accounts', async () => {
+  for (const id of ['first-user', 'second-user']) {
+    const user = { id, is_anonymous: false };
+    vi.mocked(supabase.auth.getUser).mockResolvedValue({ data: { user }, error: null } as never);
+    await expect(allowedUser()).resolves.toEqual(user);
+  }
+  expect(supabase.auth.signOut).not.toHaveBeenCalled();
+});
+
+test('signs out an anonymous account', async () => {
+  vi.mocked(supabase.auth.getUser).mockResolvedValue({ data: { user: { id: 'guest', is_anonymous: true } }, error: null } as never);
   await expect(allowedUser()).rejects.toThrow('This account is not allowed');
   expect(supabase.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
 });

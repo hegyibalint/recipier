@@ -1,6 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
 
-export const userId = import.meta.env.DEMO_USER_ID;
 export const clientId = import.meta.env.MCP_CLIENT_ID;
 
 // This module only runs in the browser. Its session is separate from ChatGPT's tokens.

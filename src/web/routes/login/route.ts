@@ -1,4 +1,5 @@
 import { redirectDocument, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
+import { tryAutoLogin } from '#login/auto-login';
 import { authorizationId } from '../../lib/auth/consent';
 import { allowedUser, errorMessage, signIn } from '../../lib/auth/session.client';
 import { pageRoute } from '../../lib/page-route';
@@ -7,17 +8,7 @@ import View, { HydrateFallback } from './page';
 export async function clientLoader({ request }: Pick<LoaderFunctionArgs, 'request'>) {
   try {
     const next = destination(request.url);
-    if (await allowedUser()) return redirectDocument(next);
-
-    const email = import.meta.env.LOCAL_LOGIN_EMAIL;
-    const password = import.meta.env.LOCAL_LOGIN_PASSWORD;
-    if (import.meta.env.DEV && email && password) {
-      const form = new FormData();
-      form.set('email', email);
-      form.set('password', password);
-      await signIn(form);
-      return redirectDocument(next);
-    }
+    if (await allowedUser() || await tryAutoLogin()) return redirectDocument(next);
     return {};
   } catch (error) {
     return { error: errorMessage(error) };

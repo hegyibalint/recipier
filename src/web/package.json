@@ -2,6 +2,9 @@
   "name": "@recipier/web",
   "private": true,
   "type": "module",
+  "imports": {
+    "#login/auto-login": "./routes/login/auto-login.disabled.ts"
+  },
   "scripts": {
     "check": "tsc --noEmit",
     "dev": "node dev.mjs",

@@ -10,7 +10,6 @@ export default defineConfig(({ mode, command, isPreview }) => {
   const {
     SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY,
-    DEMO_USER_ID = '',
     MCP_CLIENT_ID = '',
     MCP_RESOURCE_URL = '',
   } = loadEnv(mode, repoRoot, '');
@@ -26,7 +25,7 @@ export default defineConfig(({ mode, command, isPreview }) => {
   }
 
   const webRoot = resolve(repoRoot, 'src/web');
-  const publicSettings = { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, DEMO_USER_ID, MCP_CLIENT_ID };
+  const publicSettings = { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, MCP_CLIENT_ID };
   return {
     root: webRoot,
     cacheDir: resolve(repoRoot, '.cache/vite'),

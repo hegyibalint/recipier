@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { User } from '@supabase/supabase-js';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { allowedUser, signIn } from '../../lib/auth/session.client';
 import { clientLoader } from './route';
 
@@ -10,22 +11,18 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(allowedUser).mockResolvedValue(null);
 });
-afterEach(() => vi.unstubAllEnvs());
 
 test('shows the sign-in form by default', async () => {
   expect(await clientLoader({ request })).toEqual({});
   expect(signIn).not.toHaveBeenCalled();
 });
 
-test('signs in with the local sample account when auto-login is enabled', async () => {
-  vi.stubEnv('LOCAL_LOGIN_EMAIL', 'dev@recipier.test');
-  vi.stubEnv('LOCAL_LOGIN_PASSWORD', 'recipier-local-only');
+test('redirects an existing session without signing in again', async () => {
+  const request = new Request('http://127.0.0.1:5174/auth/login?authorization_id=example');
+  vi.mocked(allowedUser).mockResolvedValue({ id: 'user' } as User);
 
   const response = await clientLoader({ request });
   expect(response).toBeInstanceOf(Response);
-  expect((response as Response).headers.get('Location')).toBe('/');
-  expect([...vi.mocked(signIn).mock.calls[0][0]]).toEqual([
-    ['email', 'dev@recipier.test'],
-    ['password', 'recipier-local-only'],
-  ]);
+  expect((response as Response).headers.get('Location')).toBe('/auth/connect?authorization_id=example');
+  expect(signIn).not.toHaveBeenCalled();
 });

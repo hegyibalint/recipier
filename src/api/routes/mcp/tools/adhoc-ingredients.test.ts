@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { config, mockMcp, readRpc, rpc, token } from '../../../test-support/mcp';
+import { owner, mockMcp, readRpc, rpc, token } from '../../../test-support/mcp';
 
 const id = '00000000-0000-4000-8000-000000000012';
 const ingredient = {
@@ -19,10 +19,10 @@ test('MCP discovers and uses the three extra ingredient tools with the caller JW
     assert.equal(url.pathname, '/rest/v1/shopping_list_extras');
     assert.equal(request.headers.get('Authorization'), 'Bearer ' + bearer);
     if (request.method === 'POST') {
-      assert.deepEqual(await request.json(), { ...ingredient, amount_text: null, user_id: config.userId });
+      assert.deepEqual(await request.json(), { ...ingredient, amount_text: null, user_id: owner });
       return Response.json(item);
     }
-    assert.equal(url.searchParams.get('user_id'), 'eq.' + config.userId);
+    assert.equal(url.searchParams.get('user_id'), 'eq.' + owner);
     if (request.method === 'DELETE') {
       assert.equal(url.searchParams.get('id'), 'eq.' + id);
       return Response.json([{ id }]);
@@ -53,9 +53,9 @@ test('invalid or caller-scoped arguments do not reach storage', async () => {
   const handle = mockMcp({ storage: async () => { requests++; return Response.json(null); } });
   const bearer = await token();
   for (const [name, args] of [
-    ['list_adhoc_ingredients', { user_id: config.userId }],
+    ['list_adhoc_ingredients', { user_id: owner }],
     ['add_adhoc_ingredient', { name: 'Ice', quantities: [{ amount: -1, unit: null }] }],
-    ['add_adhoc_ingredient', { name: 'Ice', user_id: config.userId }],
+    ['add_adhoc_ingredient', { name: 'Ice', user_id: owner }],
     ['remove_adhoc_ingredient', { id: 'invalid' }],
   ]) {
     const response = await readRpc(await handle(rpc('tools/call', bearer, { name, arguments: args })));

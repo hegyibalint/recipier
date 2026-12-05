@@ -9,7 +9,6 @@ vi.mock('../../lib/auth/session.client', async importOriginal => ({
 }));
 
 vi.mock('../../lib/auth/supabase.client', () => ({
-  userId: 'owner',
   clientId: 'chatgpt',
   supabase: { auth: { oauth: {
     getAuthorizationDetails: vi.fn(),
@@ -47,10 +46,11 @@ test.each(['approve', 'deny'] as const)('%s rechecks the request before followin
   expect((result as Response).headers.get('Location')).toBe(callback);
 });
 
-test('a mismatched client cannot be approved', async () => {
-  vi.mocked(oauth.getAuthorizationDetails).mockResolvedValue({
-    data: { ...details, client: { id: 'other' } }, error: null,
-  } as never);
+test.each([
+  ['client', { ...details, client: { id: 'other' } }],
+  ['user', { ...details, user: { id: 'other' } }],
+])('a mismatched %s cannot be approved', async (_field, data) => {
+  vi.mocked(oauth.getAuthorizationDetails).mockResolvedValue({ data, error: null } as never);
 
   await expect(submit('approve')).resolves.toEqual({ error: 'This user or OAuth client is not allowed.' });
   expect(oauth.approveAuthorization).not.toHaveBeenCalled();

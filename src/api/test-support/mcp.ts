@@ -5,11 +5,12 @@ import { vi } from 'vitest';
 const settings = vi.hoisted(() => ({ current: {
   supabaseUrl: 'https://demo.supabase.co', resourceUrl: 'https://recipes.example/mcp',
   publishableKey: 'sb_publishable_test',
-  userId: 'owner', clientId: 'chatgpt',
+  clientId: 'chatgpt',
 } }));
 vi.mock('../lib/config.server.ts', () => ({ mcpConfig: () => settings.current }));
 
 export const config = { ...settings.current };
+export const owner = '00000000-0000-4000-8000-000000000001';
 export const resource = config.resourceUrl;
 export const frontend = new URL(resource).origin;
 export const issuer = config.supabaseUrl + '/auth/v1';
@@ -41,7 +42,7 @@ export async function handle(request: Request): Promise<Response> {
 
 export function token(overrides: JWTPayload = {}, key = pair.privateKey) {
   return new SignJWT({
-    sub: config.userId, client_id: config.clientId, iss: issuer, aud: resource, role: 'authenticated',
+    sub: owner, client_id: config.clientId, iss: issuer, aud: resource, role: 'authenticated',
     iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 300,
     ...overrides,
   }).setProtectedHeader({ alg: 'ES256', kid: 'test' }).sign(key);

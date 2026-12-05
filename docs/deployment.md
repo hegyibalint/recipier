@@ -26,7 +26,6 @@ environment variables:
 | `CLOUDFLARE_ACCOUNT_ID` | Account that owns the Worker |
 | `SUPABASE_URL` | HTTPS origin of your Supabase project |
 | `SUPABASE_PUBLISHABLE_KEY` | Project's `sb_publishable_…` browser key |
-| `DEMO_USER_ID` | UUID of the allowed application user |
 | `MCP_CLIENT_ID` | UUID of the registered public OAuth client |
 
 Add `CLOUDFLARE_API_TOKEN` as an **environment secret**, using a token scoped to
@@ -35,6 +34,9 @@ require a Supabase access token or database password.
 
 ## Before the first run
 
+- In production Supabase Auth, disable public sign-ups and anonymous sign-ins.
+  Review existing accounts: every non-anonymous account in the project can sign
+  in to Recipier. Provision new accounts through Supabase Auth.
 - Set up the database and [MCP OAuth configuration](mcp.md#self-hosted-mcp-setup)
   separately. For an existing service, verify its schema, OAuth client, and token
   audience already match the Worker settings. The public migrations contain

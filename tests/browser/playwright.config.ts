@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@playwright/test';
-import { demoUserId, supabaseOrigin } from './settings';
+import { supabaseOrigin } from './settings';
 
 const port = 4173;
 const baseURL = `http://127.0.0.1:${port}`;
@@ -16,7 +16,6 @@ export default defineConfig({
     env: {
       SUPABASE_URL: supabaseOrigin,
       SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_browser_test',
-      DEMO_USER_ID: demoUserId,
     },
   },
 });

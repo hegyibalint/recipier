@@ -58,7 +58,7 @@ export const resourceId = (value: string | undefined) => validate(idSchema, valu
 
 async function session(request: Request) {
   const config = apiConfig();
-  if (!config.supabaseUrl || !config.publishableKey || !config.userId) {
+  if (!config.supabaseUrl || !config.publishableKey) {
     throw new ApiError(503, 'not_configured', 'The API is not configured.');
   }
   const authorization = request.headers.get('Authorization');
@@ -81,7 +81,7 @@ async function session(request: Request) {
     || (claims.nbf != null && (typeof claims.nbf !== 'number' || claims.nbf > now)) || !claims.sub) {
     throw new ApiError(401, 'invalid_session', 'An authenticated user session is required.');
   }
-  if (claims.sub !== config.userId || claims.client_id != null) {
+  if (claims.is_anonymous === true || claims.client_id != null) {
     throw new ApiError(403, 'forbidden', 'This session is not allowed.');
   }
   return planningService(database, claims.sub);

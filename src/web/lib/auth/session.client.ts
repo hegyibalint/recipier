@@ -1,16 +1,14 @@
 import { isAuthSessionMissingError } from '@supabase/supabase-js';
-import { supabase, userId } from './supabase.client';
+import { supabase } from './supabase.client';
 
 export async function allowedUser() {
-  if (!userId) throw new Error('Set DEMO_USER_ID, then rebuild this app.');
-
   // A missing session means signed out; verification failures are errors.
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error && !isAuthSessionMissingError(error)) {
     throw new Error('Could not verify your session. Please try again.');
   }
 
-  if (user && user.id !== userId) {
+  if (user?.is_anonymous) {
     await supabase.auth.signOut({ scope: 'local' });
     throw new Error('This account is not allowed.');
   }
@@ -24,7 +22,6 @@ export async function signIn(form: FormData) {
   });
   if (error) throw new Error('Sign-in failed. Check your credentials.');
 
-  // Reject other application accounts before reporting a successful login.
   if (!await allowedUser()) throw new Error('Could not verify your session. Please try again.');
 }
 

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { loadEnv, preview } from 'vite';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
-const { SUPABASE_URL, MCP_RESOURCE_URL, DEMO_USER_ID, MCP_CLIENT_ID } = loadEnv('production', repoRoot, '');
+const { SUPABASE_URL, MCP_RESOURCE_URL, MCP_CLIENT_ID } = loadEnv('production', repoRoot, '');
 const deployedOrigin = process.argv[2];
 const server = deployedOrigin ? null : await preview({
   configFile: fileURLToPath(new URL('../src/web/vite.config.ts', import.meta.url)),
@@ -85,7 +85,7 @@ async function smoke(origin) {
   }
 
   const mcp = await request('/mcp');
-  if (MCP_RESOURCE_URL && DEMO_USER_ID && MCP_CLIENT_ID) {
+  if (MCP_RESOURCE_URL && MCP_CLIENT_ID) {
     assert.equal(mcp.status, 401);
     assert.equal(mcp.headers.get('WWW-Authenticate'),
       `Bearer resource_metadata="${new URL(metadataPath, MCP_RESOURCE_URL).href}"`);

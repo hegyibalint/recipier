@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { generateKeyPair, SignJWT } from 'jose';
 import { beforeEach, test, vi } from 'vitest';
-import { config, resource, frontend, issuer, handle, mockMcp, token, rpc, readRpc } from '../../test-support/mcp.ts';
+import { config, owner, resource, frontend, issuer, handle, mockMcp, token, rpc, readRpc } from '../../test-support/mcp.ts';
 
 beforeEach(() => { mockMcp(); });
 
@@ -50,7 +50,7 @@ for (const [name, claims] of [
 }
 
 for (const [name, claims] of [
-  ['another user', { sub: 'other-user' }],
+  ['an anonymous user', { is_anonymous: true }],
   ['another client', { client_id: 'other-client' }],
   ['missing client ID', { client_id: undefined }],
 ] as const) {
@@ -66,8 +66,8 @@ test('rejects forged signatures and malformed tokens', async () => {
   }
 });
 
-test('fails closed without configured IDs', async () => {
-  for (const missing of [{ userId: '' }, { clientId: '' }, { publishableKey: '' }]) {
+test('fails closed without an OAuth client ID or publishable key', async () => {
+  for (const missing of [{ clientId: '' }, { publishableKey: '' }]) {
     const unconfigured = mockMcp({ configuration: { ...config, ...missing } });
     assert.equal((await unconfigured(rpc('tools/list', await token()))).status, 503);
   }
@@ -112,7 +112,7 @@ test('query-string tokens do not authenticate MCP requests', async () => {
 });
 
 test('symmetric JWT signatures are never accepted', async () => {
-  const bearer = await new SignJWT({ sub: config.userId, iss: issuer, aud: resource, exp: Date.now() / 1000 + 300 })
+  const bearer = await new SignJWT({ sub: owner, iss: issuer, aud: resource, exp: Date.now() / 1000 + 300 })
     .setProtectedHeader({ alg: 'HS256' }).sign(new TextEncoder().encode('not-a-server-signing-key'));
   assert.equal((await handle(rpc('tools/list', bearer))).status, 401);
 });

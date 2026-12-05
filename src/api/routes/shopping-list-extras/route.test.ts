@@ -72,10 +72,10 @@ test('removes only the requested item belonging to the owner', async () => {
   assert.equal(handler.calls.length, 1);
 });
 
-test('the browser API requires the allowed browser session', async () => {
+test('the browser API requires a non-anonymous browser session', async () => {
   const handler = api(handle);
   assert.equal((await handler.request({ auth: null })).status, 401);
-  assert.equal((await handler.request({ auth: token({ sub: id }) })).status, 403);
+  assert.equal((await handler.request({ auth: token({ is_anonymous: true }) })).status, 403);
   assert.equal((await handler.request({ auth: token({ client_id: id }) })).status, 403);
   assert.equal(handler.calls.length, 0);
 });

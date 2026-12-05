@@ -27,7 +27,7 @@ The local server can exercise discovery and HTTP handling using that canonical
 resource, but obtaining real OAuth tokens for it is a separate hosted flow.
 
 Other required settings are `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
-`DEMO_USER_ID`, and `MCP_CLIENT_ID`. These are not service-role credentials or
+and `MCP_CLIENT_ID`. These are not service-role credentials or
 OAuth client secrets. Missing/invalid MCP configuration fails closed with 503.
 The application pages and planning API can still run without `MCP_RESOURCE_URL`.
 
@@ -36,7 +36,7 @@ The application pages and planning API can still run without `MCP_RESOURCE_URL`.
 Every MCP request requires `Authorization: Bearer <OAuth access token>`.
 The server verifies asymmetric JWT signatures against Supabase's cached public
 JWKS (ES256/RS256), issuer, expiration, not-before, authenticated role, exact
-resource audience, allowed user, and registered OAuth client. No cookies,
+resource audience, subject, and registered OAuth client. No cookies,
 query-string tokens, publishable keys, ordinary browser-session tokens, or old
 Edge Function resource tokens authenticate MCP requests.
 
@@ -46,7 +46,7 @@ Missing/invalid credentials produce 401 with:
 WWW-Authenticate: Bearer resource_metadata="<app-origin>/.well-known/oauth-protected-resource/mcp"
 ```
 
-A different user/client receives 403. Browser origins are restricted to
+An anonymous account or a different OAuth client receives 403. Browser origins are restricted to
 `https://chatgpt.com` and `https://chat.openai.com`; requests without an Origin
 header work for nonbrowser clients. CORS preflight is public, and allowed browsers
 can read the authentication challenge. Public discovery allows any origin.

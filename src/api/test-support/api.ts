@@ -7,12 +7,11 @@ import type { Recipe } from '@recipier/common/recipes/schema';
 const settings = vi.hoisted(() => ({ current: {
   supabaseUrl: 'https://api-test.supabase.co',
   publishableKey: 'sb_publishable_test',
-  userId: '00000000-0000-4000-8000-000000000001',
 } }));
 vi.mock('../lib/config.server.ts', () => ({ apiConfig: () => settings.current }));
 
 export const config = { ...settings.current };
-export const owner = config.userId;
+export const owner = '00000000-0000-4000-8000-000000000001';
 export const id = '00000000-0000-4000-8000-000000000002';
 export const range = { from: '2026-11-09', to: '2026-11-16' };
 export const meal = { name: 'Dinner', position: 1 };

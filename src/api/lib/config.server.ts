@@ -10,6 +10,5 @@ export function apiConfig() {
   return {
     supabaseUrl: import.meta.env.SUPABASE_URL,
     publishableKey: import.meta.env.SUPABASE_PUBLISHABLE_KEY,
-    userId: import.meta.env.DEMO_USER_ID,
   };
 }

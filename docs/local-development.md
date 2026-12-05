@@ -30,6 +30,7 @@ socket. Set `DOCKER_HOST` to override detection.
 
 Press **F5** in VS Code to start debugging. The default launch,
 **Local dev — auto-login**, automatically signs in with the sample account.
+From a shell, enable the same mode with `RECIPIER_LOCAL_AUTO_LOGIN=1 pnpm dev`.
 Choose **Local dev — login page** or run `pnpm dev` directly to enter the disposable
 credentials yourself. Both modes use a real Supabase session and the normal access
 policies.

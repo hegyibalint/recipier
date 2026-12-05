@@ -9,8 +9,8 @@ They do not call the `get_meal_plan` database RPC.
 ## Authentication during migration
 
 Send `Authorization: Bearer <Supabase user-session access token>` on every request.
-The app verifies the signature, issuer, audience, expiry, role, and allowed user.
-Only `DEMO_USER_ID` is allowed; OAuth/MCP client tokens are rejected. Do not send
+The app verifies the signature, issuer, audience, expiry, role, and subject.
+Anonymous sessions and OAuth/MCP client tokens are rejected. Do not send
 service-role keys. An application API key is not required.
 
 Browser cookie authentication is not implemented yet. Existing pages still use
@@ -211,7 +211,7 @@ recipe contents are not exposed in errors.
 | --- | --- |
 | 400 | Invalid JSON, parameters, or data constraints |
 | 401 | Missing or invalid session; includes `WWW-Authenticate: Bearer` |
-| 403 | Disallowed user/OAuth session or denied operation |
+| 403 | Anonymous/OAuth session or denied operation |
 | 404 | Requested row is absent or inaccessible |
 | 405 | Unsupported method; includes `Allow` |
 | 409 | Referenced resource unavailable, still in use, or mealtime list changed |
