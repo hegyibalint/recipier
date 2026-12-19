@@ -1,26 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { demoUserId, supabaseOrigin } from './settings';
-
-async function signIn(page: Page) {
-  const user = { id: demoUserId, email: 'cook@example.test', aud: 'authenticated' };
-  await page.route(`${supabaseOrigin}/auth/v1/**`, route => {
-    const path = new URL(route.request().url()).pathname;
-    if (path === '/auth/v1/user') return route.fulfill({ json: user });
-    if (path === '/auth/v1/token') {
-      return route.fulfill({ json: {
-        access_token: 'browser-test-token', refresh_token: 'browser-test-refresh-token', expires_in: 3600, user,
-      } });
-    }
-    return route.abort();
-  });
-  await page.route(`${supabaseOrigin}/rest/v1/recipes?*`, route => route.fulfill({ json: [] }));
-
-  await page.goto('/auth/login');
-  await page.getByLabel('Email').fill(user.email);
-  await page.getByLabel('Password').fill('browser-test-password');
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'My recipes' })).toBeVisible();
-}
+import { expect, test } from '@playwright/test';
+import { signIn } from './auth';
 
 test('editing a shopping item focuses the dialog and refreshes the list on save', async ({ page }) => {
   const id = '00000000-0000-4000-8000-000000000012';
